@@ -43,9 +43,9 @@ PAGE = 24          # имён на странице выбора
 MIN_PEOPLE = 3
 
 # ================== ОПИСАНИЕ БОТА (профиль) ==================
-DESC_RU = '🎅 Santify — твой помощник в организации Тайного Санты!\n\nСоздавай группы, добавляй участников через Excel или обычный список и запускай автоматическую жеребьёвку.\n\n🎁 Каждый участник узнаёт в личных сообщениях, кому он должен подарить подарок.\n🎲 Случайное распределение без повторений.\n👥 Несколько независимых групп.\n🤫 Полная конфиденциальность результатов.\n\nSantify — дари подарки, сохраняй интригу! 🎄\n\n👤 Создатель: @fedex_azim'
-DESC_UZ = '🎅 Santify — Maxfiy Santa oʻyinini tashkil qilishda yordamchingiz!\n\nGuruhlar yarating, ishtirokchilarni Excel yoki oddiy roʻyxat orqali qoʻshing va avtomatik qurʼa tashlang.\n\n🎁 Har bir ishtirokchi kimga sovgʻa berishini shaxsiy xabarda bilib oladi.\n🎲 Takrorlarsiz tasodifiy taqsimot.\n👥 Bir nechta mustaqil guruhlar.\n🤫 Natijalar toʻliq maxfiy.\n\nSantify — sovgʻa qiling, sirni saqlang! 🎄\n\n👤 Yaratuvchi: @fedex_azim'
-DESC_BOTH = '🎅 Santify — Тайный Санта без хлопот: создавай группы, добавляй участников из Excel или списка и запускай честную жеребьёвку. Каждый узнаёт в личке, кому дарить подарок. 🤫 Всё конфиденциально.\n\n🇺🇿 Santify — Maxfiy Santa oson: guruh yarating, ishtirokchilarni Excel yoki roʻyxatdan qoʻshing va adolatli qurʼa tashlang. Har kim kimga sovgʻa berishini shaxsiy xabarda biladi. 🤫 Hammasi maxfiy.\n\n🎄 Дари подарки, сохраняй интригу!\n👤 Создатель / Yaratuvchi: @fedex_azim'
+DESC_RU = '🎅 Santify — твой помощник в организации Тайного Санты!\n\nСоздавай группы, добавляй участников через Excel или обычный список и запускай автоматическую жеребьёвку.\n\n🎁 Каждый участник узнаёт в личных сообщениях, кому он должен подарить подарок.\n🎲 Случайное распределение без повторений.\n👥 Несколько независимых групп.\n🤫 Каждый видит только своего получателя.\n🛡 Админ бота следит за честностью жеребьёвки.\n\nSantify — дари подарки, сохраняй интригу! 🎄\n\n👤 Создатель: @fedex_azim'
+DESC_UZ = '🎅 Santify — Maxfiy Santa oʻyinini tashkil qilishda yordamchingiz!\n\nGuruhlar yarating, ishtirokchilarni Excel yoki oddiy roʻyxat orqali qoʻshing va avtomatik qurʼa tashlang.\n\n🎁 Har bir ishtirokchi kimga sovgʻa berishini shaxsiy xabarda bilib oladi.\n🎲 Takrorlarsiz tasodifiy taqsimot.\n👥 Bir nechta mustaqil guruhlar.\n🤫 Har kim faqat oʻz oluvchisini koʻradi.\n🛡 Bot admini qurʼa adolatini nazorat qiladi.\n\nSantify — sovgʻa qiling, sirni saqlang! 🎄\n\n👤 Yaratuvchi: @fedex_azim'
+DESC_BOTH = '🎅 Santify — Тайный Санта без хлопот: создавай группы, добавляй участников из Excel или списка и запускай честную жеребьёвку. 🤫 Каждый узнаёт в личке только своего получателя.\n\n🇺🇿 Santify — Maxfiy Santa oson: guruh yarating, ishtirokchilarni Excel yoki roʻyxatdan qoʻshing va adolatli qurʼa tashlang. 🤫 Har kim faqat oʻz oluvchisini shaxsiy xabarda biladi.\n\n🛡 Админ следит за честностью / Admin adolatni nazorat qiladi\n👤 Создатель / Yaratuvchi: @fedex_azim'
 SHORT_RU = '🎅 Santify — бот для Тайного Санты: группы, участники и случайная жеребьёвка. Создатель @fedex_azim'
 SHORT_UZ = '🎅 Santify — Maxfiy Santa uchun bot: guruhlar, ishtirokchilar, tasodifiy qurʼa. Yaratuvchi @fedex_azim'
 
@@ -53,15 +53,15 @@ SHORT_UZ = '🎅 Santify — Maxfiy Santa uchun bot: guruhlar, ishtirokchilar, t
 T = {
  "ru": {
   "hello": "🎅 <b>Santify</b> — Тайный Санта\n\nСоздайте игру, пришлите список участников — и бот сам честно распределит, кто кому дарит. "
-           "Каждый участник по ссылке находит себя в списке и нажимает «🎲 Узнать, кому дарю».",
+           "Каждый участник по ссылке пишет свои фамилию и имя и нажимает «🎲 Узнать, кому дарю».",
   "new": "🎄 Создать игру", "games": "📋 Мои игры", "help": "❓ Как это работает",
   "help_t": "❓ <b>Как это работает</b>\n\n1️⃣ Нажмите «🎄 Создать игру», напишите название (например, группа ММТ-403).\n"
             "2️⃣ Пришлите список участников: текстом — по одному в строке (можно «1. Иванов», «2) Петров»), "
             "или файлом Excel / CSV — бот возьмёт столбец с именами.\n"
             "3️⃣ Бот перемешает участников по кругу: каждый дарит одному, себе выпасть нельзя.\n"
-            "4️⃣ Отправьте ссылку игры в чат группы. Каждый нажимает «Старт», выбирает себя и узнаёт, кому дарит.\n\n"
+            "4️⃣ Отправьте ссылку игры в чат группы. Каждый нажимает «Старт», выбирает язык, пишет свои точные фамилию и имя — бот сверяет их со списком — и узнаёт, кому дарит. Второй раз войти или выбрать чужое имя нельзя.\n\n"
             "🎁 Можно написать пожелания — их увидит только ваш Санта.\n💌 Можно анонимно написать своему получателю, а он — ответить Санте.\n"
-            "🗂 Групп может быть сколько угодно — для каждой отдельная игра и ссылка.\n\n👤 Создатель: @fedex_azim",
+            "🗂 Групп может быть сколько угодно — для каждой отдельная игра и ссылка.\n🛡 Админ бота может проверить любую игру на честность.\n\n👤 Создатель: @fedex_azim",
   "ask_title": "✏️ Как назовём игру? Например: <i>Тайный Санта ММТ-403/26</i>",
   "ask_list": "👥 Пришлите список участников.\n\n• <b>Текстом</b> — по одному в строке, можно с номерами:\n<code>1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина</code>\n"
               "• <b>Файлом</b> Excel (.xlsx) или CSV — бот найдёт столбец с именами.\n\nМинимум — 3 человека.",
@@ -96,7 +96,12 @@ T = {
   "excel_cap": "📥 {t}: участники и статусы",
   "excel_pairs_cap": "📥 {t}: участники и пары (секретно!)",
   # участник
-  "join": "🎅 <b>{t}</b>\n{extra}\nНайдите себя в списке 👇 Можно просто написать фамилию.",
+  "join": "🎅 <b>{t}</b>\n{extra}\n✍️ Напишите свои <b>фамилию и имя</b> — точно как в списке группы.\nНапример: <i>Fattayev Azimjon</i>",
+  "pick_lang": "🌐 Выберите язык / Tilni tanlang",
+  "need_two": "✍️ Нужны и фамилия, и имя — например: <i>Fattayev Azimjon</i>",
+  "nm_none": "😕 Не нашёл «{q}» в списке этой игры. Проверьте написание (как в списке группы) или напишите организатору.",
+  "nm_many": "🤔 Подходит несколько человек — напишите полностью: фамилию, имя и отчество.",
+  "nm_taken": "🔒 Участник <b>{n}</b> уже в игре с другого аккаунта. Если это вы — напишите организатору.",
   "join_none": "😕 Все имена в этой игре уже заняты. Если вашего имени нет — напишите организатору.",
   "no_game": "😕 Игра не найдена — возможно, её удалили. Попросите у организатора новую ссылку.",
   "confirm_me": "Вы — <b>{n}</b>? После подтверждения поменять нельзя (только через организатора).",
@@ -123,6 +128,14 @@ T = {
   "lang_set": "✅ Язык: русский",
   "cancel": "Отменено.", "b_cancel": "✖️ Отмена",
   "b_app": "🎄 Открыть мини-приложение", "b_app_game": "🎄 Открыть в мини-приложении",
+  "adm": "👑 <b>Админ-панель</b> — все игры: <b>{n}</b>", "adm_none": "Игр пока нет.",
+  "adm_game": "👑 <b>{t}</b>\n👤 Организатор: {o}\n🗓 Создана: {c}\n👥 {n} · 🙋 {j} · 🎲 {d}\n\n🛡 Честность: {f}\n\n{rows}",
+  "fair_ok": "✅ всё честно — каждый дарит одному, никто себе, один общий круг", "fair_bad": "⚠️ ошибка распределения — нажмите «Перемешать заново»",
+  "b_adm_pairs": "🔓 Кто кому дарит", "b_adm_shuffle": "🔀 Перемешать заново", "b_adm_reset": "♻️ Обнулить полностью",
+  "adm_shuffle_q": "🔀 Перемешать «{t}» заново? Кто уже узнал получателя ({d}) — узнает заново. Организатор и они получат уведомление.",
+  "adm_reset_q": "♻️ Обнулить «{t}» полностью? Все отвяжутся от имён, жеребьёвка начнётся с нуля. Участники и организатор получат уведомление.",
+  "adm_done": "✅ Готово.", "adm_note": "🛡 Администратор бота перезапустил жеребьёвку «{t}». Откройте игру и узнайте получателя заново.",
+  "adm_note_full": "🛡 Администратор бота обнулил игру «{t}». Откройте ссылку игры, выберите себя заново и узнайте получателя.",
  },
  "uz": {
   "hello": "🎅 <b>Santify</b> — Maxfiy Santa\n\nOʻyin yarating, ishtirokchilar roʻyxatini yuboring — bot kim kimga sovgʻa berishini adolatli taqsimlaydi. "
@@ -131,7 +144,7 @@ T = {
   "help_t": "❓ <b>Qanday ishlaydi</b>\n\n1️⃣ «🎄 Oʻyin yaratish»ni bosing, nom yozing (masalan, MMT-403 guruhi).\n"
             "2️⃣ Ishtirokchilar roʻyxatini yuboring: matn — har biri yangi qatorda («1. Ivanov» boʻlishi mumkin) yoki Excel / CSV fayl.\n"
             "3️⃣ Bot hammani aralashtiradi: har kim bittaga sovgʻa beradi, oʻzi oʻziga tushmaydi.\n"
-            "4️⃣ Havolani guruh chatiga yuboring. Har kim «Start»ni bosib, oʻzini tanlaydi va kimga sovgʻa berishini biladi.\n\n"
+            "4️⃣ Havolani guruh chatiga yuboring. Har kim «Start»ni bosib, tilni tanlaydi, aniq familiya va ismini yozadi — bot roʻyxat bilan solishtiradi — va kimga sovgʻa berishini biladi.\n\n"
             "🎁 Istaklaringizni yozing — ularni faqat Santangiz koʻradi.\n💌 Oluvchingizga anonim yozishingiz mumkin, u esa Santaga javob beradi.\n\n👤 Yaratuvchi: @fedex_azim",
   "ask_title": "✏️ Oʻyin nomi? Masalan: <i>Yashirin Santa MMT-403/26</i>",
   "ask_list": "👥 Ishtirokchilar roʻyxatini yuboring.\n\n• <b>Matn</b> — har biri yangi qatorda:\n<code>1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina</code>\n"
@@ -166,7 +179,12 @@ T = {
   "deleted": "🗑 Oʻyin oʻchirildi.",
   "excel_cap": "📥 {t}: ishtirokchilar va holat",
   "excel_pairs_cap": "📥 {t}: ishtirokchilar va juftlar (maxfiy!)",
-  "join": "🎅 <b>{t}</b>\n{extra}\nOʻzingizni roʻyxatdan toping 👇 Familiyani yozsangiz ham boʻladi.",
+  "join": "🎅 <b>{t}</b>\n{extra}\n✍️ <b>Familiya va ismingizni</b> guruh roʻyxatidagidek aniq yozing.\nMasalan: <i>Fattayev Azimjon</i>",
+  "pick_lang": "🌐 Tilni tanlang / Выберите язык",
+  "need_two": "✍️ Familiya ham, ism ham kerak — masalan: <i>Fattayev Azimjon</i>",
+  "nm_none": "😕 «{q}» bu oʻyin roʻyxatida topilmadi. Yozilishini tekshiring yoki tashkilotchiga yozing.",
+  "nm_many": "🤔 Bir nechta odam mos keldi — familiya, ism va otasining ismini toʻliq yozing.",
+  "nm_taken": "🔒 <b>{n}</b> boshqa akkauntdan oʻyinga kirgan. Agar bu siz boʻlsangiz — tashkilotchiga yozing.",
   "join_none": "😕 Bu oʻyindagi barcha ismlar band. Ismingiz boʻlmasa — tashkilotchiga yozing.",
   "no_game": "😕 Oʻyin topilmadi — oʻchirilgan boʻlishi mumkin. Tashkilotchidan yangi havola soʻrang.",
   "confirm_me": "Siz — <b>{n}</b>misiz? Tasdiqlagandan keyin oʻzgartirib boʻlmaydi (faqat tashkilotchi orqali).",
@@ -193,6 +211,8 @@ T = {
   "lang_set": "✅ Til: oʻzbekcha",
   "cancel": "Bekor qilindi.", "b_cancel": "✖️ Bekor",
   "b_app": "🎄 Mini-ilovani ochish", "b_app_game": "🎄 Mini-ilovada ochish",
+  "adm_note": "🛡 Bot admini «{t}» qurʼasini qayta boshladi. Oʻyinni oching va oluvchini qaytadan biling.",
+  "adm_note_full": "🛡 Bot admini «{t}» oʻyinini toʻliq nolladi. Havolani oching, oʻzingizni qayta tanlang va oluvchini biling.",
  },
 }
 
@@ -267,17 +287,36 @@ def parse_text(txt):
     return out
 
 
+NAME_HEAD = re.compile(r"(f\.?\s*i\.?\s*sh|f\.?\s*i\.?\s*o\b|ф\.?\s*и\.?\s*о|фамил|^имя|ism|familiya|full\s*name|^name|student|talaba\b.*f|участник|ученик|студент)", re.I)
+
+
 def parse_rows(rows):
-    """Строки таблицы → имена: берём столбец, где больше всего текстовых (не числовых) значений."""
+    """Строки таблицы → имена. Сначала ищем столбец с заголовком «ФИО / F.I.Sh. / Имя / Name»,
+    иначе — столбец, где больше всего значений, похожих на имена (2–4 слова, без цифр)."""
     rows = [[("" if c is None else str(c)).strip() for c in r] for r in rows if any(c not in (None, "") for c in r)]
     if not rows:
         return []
+    for hi, r in enumerate(rows[:12]):                                  # заголовок «ФИО»
+        for j, v in enumerate(r):
+            if v and len(v) < 40 and NAME_HEAD.search(v):
+                names = []
+                nxt = r[j + 1].lower() if j + 1 < len(r) else ""
+                join = bool(re.match(r"(имя|ism|name|first)", nxt)) and not re.match(r"(имя|ism|name)", v.lower())
+                for rr in rows[hi + 1:]:
+                    n = clean_name(rr[j]) if j < len(rr) else ""
+                    if join and j + 1 < len(rr) and rr[j + 1]:
+                        n = clean_name(rr[j] + " " + rr[j + 1])
+                    if n and re.search(r"[A-Za-zА-Яа-яЁё]", n) and not re.search(r"\d", n) and n.lower() not in HEAD:
+                        names.append(n[:60])
+                if len(names) >= 2:
+                    return names
     w = max(len(r) for r in rows)
     best, score = 0, -1
     for j in range(w):
         col = [r[j] for r in rows if j < len(r)]
-        txt = [v for v in col if v and re.search(r"[A-Za-zА-Яа-яЁёЎўҚқҒғҲҳʻʼ']", v) and v.lower() not in HEAD]
-        sc = len(set(x.lower() for x in txt)) + 0.5 * sum(1 for x in txt if " " in x.strip())   # имена разные и часто из 2 слов
+        txt = [v for v in col if v and re.search(r"[A-Za-zА-Яа-яЁёЎўҚқҒғҲҳʻʼ']", v) and v.lower() not in HEAD
+               and not re.search(r"\d", v) and len(v) <= 60 and 1 <= len(v.split()) <= 5]
+        sc = len(set(x.lower() for x in txt)) + 0.5 * sum(1 for x in txt if 2 <= len(x.split()) <= 4)  # разные, из 2–4 слов
         if sc > score:
             best, score = j, sc
     names = []
@@ -329,6 +368,62 @@ def dedup(names):
     return out, d
 
 
+# ---------- проверка «имя и фамилия» ----------
+CYR = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k",
+       "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x", "ц": "ts",
+       "ч": "ch", "ш": "sh", "щ": "sh", "ъ": "", "ы": "i", "ь": "", "э": "e", "ю": "yu", "я": "ya", "ў": "o", "қ": "q", "ғ": "g", "ҳ": "h"}
+
+
+def skel(w):
+    """Скелет слова: кириллица → латиница, без апострофов; x/h, q/k, ё/yo сведены — чтобы «Муртазакулов» = «Murtazaqulov»."""
+    w = w.lower().replace("ё", "е")
+    w = "".join(CYR.get(ch, ch) for ch in w)
+    w = re.sub(r"[ʻʼ'’`‘ʹ\-]", "", w)
+    w = w.replace("x", "h").replace("q", "k").replace("yo", "o").replace("iy", "i").replace("y", "i").replace("w", "v")
+    return re.sub(r"[^a-z]", "", w)
+
+
+def tok_sim(a, b):
+    """Насколько похожи два слова имени: 1 — одинаковы, 0 — не похожи."""
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    if min(len(a), len(b)) >= 4 and (a.startswith(b) or b.startswith(a)):   # Нуриддин = Nuriddinjon
+        return 0.92
+    ca, cb = re.sub(r"[aeiou]", "", a), re.sub(r"[aeiou]", "", b)          # гласные пишут по-разному: Saroev / Sarayev
+    if len(ca) >= 3 and ca == cb:
+        return 0.9
+    r = difflib.SequenceMatcher(None, a, b).ratio()
+    return r if r >= 0.84 else 0.0
+
+
+def match_people(g, text):
+    """Индексы участников, у которых совпали и фамилия, и имя (первые два слова в списке), в любом порядке.
+    Если подходят несколько — оставляем того, кто подходит заметно лучше остальных."""
+    typed = [skel(x) for x in re.split(r"\s+", text.strip()) if skel(x)]
+    if len(typed) < 2:
+        return None                                                     # нужно и имя, и фамилию
+    scored = []
+    for i, p in enumerate(g["people"]):
+        pt = [skel(x) for x in p["name"].split() if skel(x)][:2]
+        if not pt:
+            continue
+        best = []
+        for k, w in enumerate(pt):
+            sims = [tok_sim(w, t) for t in typed]
+            best.append(max(sims) if sims else 0)
+        if all(b > 0 for b in best):
+            # бонус, если фамилия и имя совпали с разными словами из введённого
+            scored.append((sum(best) / len(best), i))
+    if not scored:
+        return []
+    scored.sort(reverse=True)
+    top = scored[0][0]
+    near = [i for sc, i in scored if top - sc < 0.05]
+    return near
+
+
 def make_cycle(n):
     """Один большой круг: i дарит p[i]. Себе не выпадает, каждый получает ровно один подарок."""
     order = list(range(n))
@@ -358,6 +453,43 @@ def extra(uid, g):
     if g.get("date"):
         s += tr(uid, "date_l", v=e(g["date"]))
     return s
+
+
+ADMINS = {x.strip().lstrip("@").lower() for x in os.environ.get("ADMINS", "fedex_azim").split(",") if x.strip()}
+
+
+def is_admin(uid):
+    u = S["users"].get(str(uid), {})
+    return str(uid) in ADMINS or (u.get("un") or "").lower() in ADMINS
+
+
+def fairness(g):
+    """Проверка жеребьёвки: каждый дарит одному, каждый получает от одного, никто — себе, один общий круг."""
+    n, gv = len(g["people"]), g.get("gives") or []
+    perm = len(gv) == n and sorted(gv) == list(range(n))
+    noself = perm and all(gv[i] != i for i in range(n))
+    cyc = 0
+    if perm and n:
+        x = 0
+        while True:
+            x = gv[x]
+            cyc += 1
+            if x == 0 or cyc > n:
+                break
+    return {"ok": bool(perm and noself and cyc == n), "perm": perm, "noself": noself, "cycle": cyc == n}
+
+
+def admin_reset(g, full):
+    """Перезапуск игры админом: новое перемешивание; full — ещё и все отвязываются от имён."""
+    affected = {p["uid"] for p in g["people"] if p.get("uid") and (full or p.get("drawn"))}
+    g["gives"] = make_cycle(len(g["people"]))
+    for p in g["people"]:
+        p["drawn"] = False
+        if full:
+            p["uid"] = None
+    g["reset_at"] = int(time.time())
+    save()
+    return affected
 
 
 def counts(g):
@@ -405,8 +537,9 @@ def app_btn(uid, code=None):
 
 
 def main_kb(uid):
+    adm = [[B("👑 Админ-панель", callback_data="admin")]] if is_admin(uid) else []
     return KB(app_btn(uid) + [[B(tr(uid, "new"), callback_data="new")], [B(tr(uid, "games"), callback_data="my")],
-                              [B(tr(uid, "help"), callback_data="help"), B("🇷🇺 / 🇺🇿", callback_data="lang")]])
+                              [B(tr(uid, "help"), callback_data="help"), B("🇷🇺 / 🇺🇿", callback_data="lang")]] + adm)
 
 
 def cancel_kb(uid):
@@ -555,14 +688,15 @@ async def open_game(update, ctx, code):
     if i is not None:
         await reply(update, tr(uid, "you_are", n=e(g["people"][i]["name"]), extra=extra(uid, g)), player_kb(uid, g, code, i))
         return
-    kb, nfree = pick_kb(uid, g, code)
-    if not nfree:
+    if not any(not p.get("uid") for p in g["people"]):
         await reply(update, tr(uid, "join_none"))
         return
-    ctx.user_data["wait"] = {"k": "find", "code": code}
-    if WEBAPP:
-        kb = KB(app_btn(uid, code) + list(kb.inline_keyboard))
-    await reply(update, tr(uid, "join", t=e(g["title"]), extra=extra(uid, g)), kb)
+    if not S["users"].get(str(uid), {}).get("lang_set"):               # 1) сначала язык
+        await reply(update, tr(uid, "pick_lang"), KB([[B("🇷🇺 Русский", callback_data=f"jl:{code}:ru"),
+                                                         B("🇺🇿 Oʻzbekcha", callback_data=f"jl:{code}:uz")]]))
+        return
+    ctx.user_data["wait"] = {"k": "find", "code": code}                # 2) потом точные фамилия и имя
+    await reply(update, tr(uid, "join", t=e(g["title"]), extra=extra(uid, g)), KB(app_btn(uid, code)) if WEBAPP else None)
 
 
 def result_text(uid, g, i):
@@ -615,9 +749,100 @@ async def cmd_help(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await reply(update, tr(uid, "help_t"), KB([[B(tr(uid, "new"), callback_data="new")]]))
 
 
+# ================== АДМИН ==================
+def admin_list(uid, page=0):
+    gs = sorted(S["games"].values(), key=lambda g: -g["created"])
+    if not gs:
+        return tr(uid, "adm_none"), KB([[B(tr(uid, "b_back"), callback_data="my")]])
+    chunk = gs[page * 20:(page + 1) * 20]
+    rows = []
+    for g in chunk:
+        n, j, d = counts(g)
+        rows.append([B(f"{'✅' if fairness(g)['ok'] else '⚠️'} {g['title'][:26]} · {d}/{n}", callback_data=f"ad:{g['code']}")])
+    nav = []
+    if page:
+        nav.append(B("◂", callback_data=f"adpg:{page - 1}"))
+    if (page + 1) * 20 < len(gs):
+        nav.append(B("▸", callback_data=f"adpg:{page + 1}"))
+    if nav:
+        rows.append(nav)
+    return tr(uid, "adm", n=len(gs)), KB(rows)
+
+
+def admin_game_text(uid, g, pairs=False):
+    n, j, d = counts(g)
+    ow = S["users"].get(g["owner"], {})
+    o = ("@" + e(ow["un"])) if ow.get("un") else e(ow.get("name") or g["owner"])
+    rows = []
+    for i, p in enumerate(g["people"]):
+        mark = "🎲" if p.get("drawn") else ("✅" if p.get("uid") else "▫️")
+        un = S["users"].get(p.get("uid") or "", {}).get("un")
+        line = f"{mark} {e(p['name'])}" + (f" · @{e(un)}" if un else "")
+        if pairs:
+            line += f" → 🎁 {e(g['people'][g['gives'][i]]['name'])}"
+        rows.append(line)
+    f = fairness(g)
+    return tr(uid, "adm_game", t=e(g["title"]), o=o, c=time.strftime("%d.%m.%Y", time.localtime(g["created"])), n=n, j=j, d=d,
+              f=tr(uid, "fair_ok") if f["ok"] else tr(uid, "fair_bad"), rows="\n".join(rows))[:4000]
+
+
+def admin_game_kb(uid, code):
+    return KB([[B(tr(uid, "b_adm_pairs"), callback_data=f"adp:{code}")],
+               [B(tr(uid, "b_adm_shuffle"), callback_data=f"ads:{code}"), B(tr(uid, "b_adm_reset"), callback_data=f"adr:{code}")],
+               [B(tr(uid, "b_del"), callback_data=f"add:{code}"), B(tr(uid, "b_back"), callback_data="admin")]])
+
+
+async def admin_notify(ctx, g, affected, full):
+    key = "adm_note_full" if full else "adm_note"
+    for pu in set(affected) | {g["owner"]}:
+        kb = KB(app_btn(pu, g["code"]) + [[B(tr(pu, "b_draw") if not full else "🎅 " + g["title"][:30], url=link(ctx, g["code"]))]])
+        await send(ctx, pu, tr(pu, key, t=e(g["title"])), kb)
+
+
+async def admin_button(update, ctx, act, code, parts):
+    uid = update.effective_user.id
+    if act == "admin":
+        return await reply(update, *admin_list(uid))
+    if act == "adpg":
+        return await reply(update, *admin_list(uid, int(code or 0)))
+    g = S["games"].get(code)
+    if not g:
+        return await reply(update, *admin_list(uid))
+    n, j, d = counts(g)
+    yes_no = lambda y: KB([[B(tr(uid, "yes"), callback_data=f"{y}:{code}"), B(tr(uid, "no"), callback_data=f"ad:{code}")]])
+    if act == "ad":
+        return await reply(update, admin_game_text(uid, g), admin_game_kb(uid, code))
+    if act == "adp":
+        return await reply(update, admin_game_text(uid, g, pairs=True), admin_game_kb(uid, code))
+    if act == "ads":
+        return await reply(update, tr(uid, "adm_shuffle_q", t=e(g["title"]), d=d), yes_no("adsy"))
+    if act == "adr":
+        return await reply(update, tr(uid, "adm_reset_q", t=e(g["title"])), yes_no("adry"))
+    if act in ("adsy", "adry"):
+        full = act == "adry"
+        affected = admin_reset(g, full)
+        await admin_notify(ctx, g, affected - {str(uid)}, full)
+        return await reply(update, tr(uid, "adm_done") + "\n\n" + admin_game_text(uid, g), admin_game_kb(uid, code))
+    if act == "add":
+        return await reply(update, tr(uid, "del_q", t=e(g["title"])), yes_no("addy"))
+    if act == "addy":
+        S["games"].pop(code, None)
+        save()
+        return await reply(update, *admin_list(uid))
+
+
+async def cmd_admin(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    user(update.effective_user)
+    uid = update.effective_user.id
+    if not is_admin(uid):
+        return
+    await reply(update, *admin_list(uid))
+
+
 async def cmd_lang(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     rec = user(update.effective_user)
     rec["lang"] = "uz" if rec.get("lang") == "ru" else "ru"
+    rec["lang_set"] = True
     save()
     uid = update.effective_user.id
     await reply(update, tr(uid, "lang_set") + "\n\n" + tr(uid, "hello"), main_kb(uid))
@@ -645,31 +870,36 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         return await reply(update, tr(uid, "cancel"), main_kb(uid))
     if act == "op":
         return await open_game(update, ctx, code)
+    if act == "jl":
+        rec = S["users"].setdefault(str(uid), {})
+        rec["lang"], rec["lang_set"] = (parts[2] if parts[2] in T else "ru"), True
+        save()
+        return await open_game(update, ctx, code)
+    if act.startswith("adm") or act.startswith("ad"):
+        if act in ("admin", "ad", "adp", "ads", "adsy", "adr", "adry", "add", "addy", "adpg"):
+            if not is_admin(uid):
+                return await reply(update, tr(uid, "no_game"), main_kb(uid))
+            return await admin_button(update, ctx, act, code, parts)
 
     # ----- участник -----
     g = S["games"].get(code)
     if act in ("pk", "me", "mey", "dr", "mine", "ws", "ms", "rp"):
         if not g:
             return await reply(update, tr(uid, "no_game"))
-        if act == "pk":
-            kb, _ = pick_kb(uid, g, code, int(parts[2]))
-            return await reply(update, tr(uid, "join", t=e(g["title"]), extra=extra(uid, g)), kb)
-        if act == "me":
-            i = int(parts[2])
-            if idx_of(g, uid) is not None:
-                return await open_game(update, ctx, code)
-            if g["people"][i].get("uid"):
-                return await reply(update, tr(uid, "taken"), pick_kb(uid, g, code)[0])
-            return await reply(update, tr(uid, "confirm_me", n=e(g["people"][i]["name"])),
-                               KB([[B(tr(uid, "yes"), callback_data=f"mey:{code}:{i}"), B(tr(uid, "no"), callback_data=f"pk:{code}:0")]]))
+        if act in ("pk", "me"):                                         # выбор из списка отключён — только по имени
+            return await open_game(update, ctx, code)
         if act == "mey":
             i = int(parts[2])
+            m = ctx.user_data.get("match") or {}
             if idx_of(g, uid) is None:
+                if m.get("code") != code or m.get("i") != i:            # подтвердить можно только найденное по имени
+                    return await open_game(update, ctx, code)
                 if g["people"][i].get("uid"):
-                    return await reply(update, tr(uid, "taken"), pick_kb(uid, g, code)[0])
+                    return await reply(update, tr(uid, "nm_taken", n=e(g["people"][i]["name"])))
                 g["people"][i]["uid"] = str(uid)
                 save()
             ctx.user_data.pop("wait", None)
+            ctx.user_data.pop("match", None)
             return await open_game(update, ctx, code)
         i = idx_of(g, uid)
         if i is None:
@@ -787,18 +1017,23 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if k == "find" and g:
         if idx_of(g, uid) is not None:
             return await open_game(update, ctx, code)
-        ql = txt.lower()
-        free = {i: p["name"] for i, p in enumerate(g["people"]) if not p.get("uid")}
-        hit = [i for i, n in free.items() if ql in n.lower()]
-        if not hit:
-            words = {i: n.lower().split() for i, n in free.items()}
-            hit = [i for i, ws in words.items() if any(difflib.SequenceMatcher(None, ql, x).ratio() > 0.72 for x in ws)
-                   or difflib.SequenceMatcher(None, ql, free[i].lower()).ratio() > 0.6]
-        if not hit:
-            kb, _ = pick_kb(uid, g, code)
-            return await update.message.reply_text(tr(uid, "not_found", q=e(txt[:40])), parse_mode=ParseMode.HTML, reply_markup=kb)
-        kb, _ = pick_kb(uid, g, code, only=set(hit[:24]))
-        return await update.message.reply_text(tr(uid, "found"), reply_markup=kb)
+        hits = match_people(g, txt)
+        if hits is None:
+            return await update.message.reply_text(tr(uid, "need_two"), parse_mode=ParseMode.HTML)
+        if not hits:
+            return await update.message.reply_text(tr(uid, "nm_none", q=e(txt[:60])), parse_mode=ParseMode.HTML)
+        if len(hits) > 1:
+            free = [i for i in hits if not g["people"][i].get("uid")]
+            if len(free) != 1:
+                return await update.message.reply_text(tr(uid, "nm_many"), parse_mode=ParseMode.HTML)
+            hits = free
+        i = hits[0]
+        if g["people"][i].get("uid"):
+            return await update.message.reply_text(tr(uid, "nm_taken", n=e(g["people"][i]["name"])), parse_mode=ParseMode.HTML)
+        ctx.user_data["match"] = {"code": code, "i": i}
+        return await update.message.reply_text(tr(uid, "confirm_me", n=e(g["people"][i]["name"])), parse_mode=ParseMode.HTML,
+                                               reply_markup=KB([[B(tr(uid, "yes"), callback_data=f"mey:{code}:{i}"),
+                                                                 B(tr(uid, "no"), callback_data=f"op:{code}")]]))
     if k in ("wish", "msg", "reply") and g:
         i = idx_of(g, uid)
         if i is None:
@@ -885,6 +1120,7 @@ def main():
     app.add_handler(CommandHandler("games", cmd_games))
     app.add_handler(CommandHandler("help", cmd_help))
     app.add_handler(CommandHandler("lang", cmd_lang))
+    app.add_handler(CommandHandler("admin", cmd_admin))
     app.add_handler(CallbackQueryHandler(on_button))
     app.add_handler(MessageHandler(filters.Document.ALL & filters.ChatType.PRIVATE, on_file))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE, on_text))

@@ -61,7 +61,7 @@ def _game_view(g, uid):
     out = {"ok": True, "code": g["code"], "title": g["title"], "budget": g.get("budget", ""), "date": g.get("date", ""),
            "n": n, "j": j, "d": d, "link": _link(g["code"]), "owner": g["owner"] == uid, "me": me}
     if me is None:
-        out["free"] = [{"i": i, "name": p["name"]} for i, p in enumerate(g["people"]) if not p.get("uid")]
+        out["free"] = sum(1 for p in g["people"] if not p.get("uid"))      # список имён не показываем — вход по фамилии и имени
     else:
         p = g["people"][me]
         out.update(myName=p["name"], drawn=bool(p.get("drawn")), myWish=p.get("wish", ""))
@@ -96,13 +96,15 @@ async def handle(path, body, user):
         joined = [x for x in S["games"].values() if C.idx_of(x, uid) is not None]
         rec = S["users"][uid]
         C.save()
-        return {"ok": True, "lang": rec.get("lang", "ru"), "name": rec.get("name", ""), "bot": APP.bot.username,
+        return {"ok": True, "lang": rec.get("lang", "ru"), "langSet": bool(rec.get("lang_set")), "name": rec.get("name", ""), "bot": APP.bot.username,
+                "admin": C.is_admin(uid),
                 "own": [dict(zip(("code", "title", "n", "j", "d"), (x["code"], x["title"], *C.counts(x)))) for x in own[:50]],
                 "joined": [{"code": x["code"], "title": x["title"],
                             "drawn": bool(x["people"][C.idx_of(x, uid)].get("drawn"))} for x in joined[:50]]}
 
     if path == "/api/lang":
         S["users"][uid]["lang"] = "uz" if body.get("lang") == "uz" else "ru"
+        S["users"][uid]["lang_set"] = True
         C.save()
         return {"ok": True}
 
@@ -117,6 +119,42 @@ async def handle(path, body, user):
             return {"ok": False, "error": "format"}
         names, _ = C.dedup(names)
         return {"ok": True, "names": names}
+
+    if path == "/api/admin":
+        if not C.is_admin(uid):
+            return {"ok": False, "error": "not_admin"}
+        op = body.get("op", "list")
+        if op == "list":
+            gs = sorted(S["games"].values(), key=lambda x: -x["created"])
+            out = []
+            for x in gs[:300]:
+                n, j, d = C.counts(x)
+                ow = S["users"].get(x["owner"], {})
+                out.append({"code": x["code"], "title": x["title"], "n": n, "j": j, "d": d, "fair": C.fairness(x)["ok"],
+                            "owner": ow.get("un") or ow.get("name") or x["owner"], "created": x["created"]})
+            return {"ok": True, "games": out}
+        x = S["games"].get(code)
+        if not x:
+            return {"ok": False, "error": "no_game"}
+        if op in ("shuffle", "reset"):
+            full = op == "reset"
+            affected = C.admin_reset(x, full)
+            await C.admin_notify(_ctx(), x, affected - {uid}, full)
+            op = "game"
+        if op == "delete":
+            S["games"].pop(code, None)
+            C.save()
+            return {"ok": True, "deleted": True}
+        if op == "game":
+            n, j, d = C.counts(x)
+            ow = S["users"].get(x["owner"], {})
+            return {"ok": True, "code": x["code"], "title": x["title"], "n": n, "j": j, "d": d, "fair": C.fairness(x),
+                    "owner": ow.get("un") or ow.get("name") or x["owner"], "budget": x.get("budget", ""), "date": x.get("date", ""),
+                    "link": _link(x["code"]),
+                    "people": [{"name": p["name"], "joined": bool(p.get("uid")), "drawn": bool(p.get("drawn")),
+                                "un": S["users"].get(p.get("uid") or "", {}).get("un", ""),
+                                "to": x["people"][x["gives"][i]]["name"]} for i, p in enumerate(x["people"])]}
+        return {"ok": False, "error": "unknown"}
 
     if path == "/api/create":
         names = body.get("names")
@@ -141,13 +179,23 @@ async def handle(path, body, user):
         return _game_view(g, uid)
 
     # ----- участник -----
-    if path == "/api/claim":
+    if path == "/api/claim":                                           # {text, confirm}: найти по фамилии и имени, затем подтвердить
         if C.idx_of(g, uid) is None:
-            i = int(body.get("i", -1))
-            if not (0 <= i < len(g["people"])):
-                return {"ok": False, "error": "bad"}
+            hits = C.match_people(g, str(body.get("text") or ""))
+            if hits is None:
+                return {"ok": False, "error": "need_two"}
+            if not hits:
+                return {"ok": False, "error": "none"}
+            if len(hits) > 1:
+                free = [i for i in hits if not g["people"][i].get("uid")]
+                if len(free) != 1:
+                    return {"ok": False, "error": "many"}
+                hits = free
+            i = hits[0]
             if g["people"][i].get("uid"):
-                return {"ok": False, "error": "taken"}
+                return {"ok": False, "error": "taken", "name": g["people"][i]["name"]}
+            if not body.get("confirm"):
+                return {"ok": True, "match": g["people"][i]["name"]}
             g["people"][i]["uid"] = uid
             C.save()
         return _game_view(g, uid)

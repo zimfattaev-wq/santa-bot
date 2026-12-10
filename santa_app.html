@@ -146,7 +146,9 @@ const TX = {
   list: "Участники — по одному в строке", listPh: "1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина", file: "📎 Загрузить Excel / CSV", count: n => `Участников: ${n}`,
   make: "✨ Создать и перемешать", few: n => `Нужно минимум 3 участника (сейчас ${n})`, created: "🎉 Игра создана!", createdP: "Распределение уже сделано — его никто не видит. Отправьте ссылку группе:",
   share: "📤 Поделиться ссылкой", copy: "📋 Копировать", copied: "Ссылка скопирована", openGame: "Открыть игру", back: "← Назад",
-  find: "Найдите себя", findPh: "🔎 Начните писать фамилию…", sure: n => `Вы — ${n}? Потом поменять сможет только организатор.`, taken: "Это имя уже занято",
+  find: "Кто вы?", findPh: "Фамилия и имя", findP: "Напишите свои фамилию и имя точно как в списке группы, например: Fattayev Azimjon",
+  enter: "🎄 Войти в игру", needTwo: "Нужны и фамилия, и имя", many: "Подходит несколько человек — добавьте отчество", nmNone: "Не нашёл вас в списке — проверьте написание",
+  takenBy: n => `${n} уже в игре с другого аккаунта. Если это вы — напишите организатору`, sure: n => `Вы — ${n}? Потом поменять сможет только организатор.`, taken: "Это имя уже занято",
   allTaken: "Все имена заняты. Напишите организатору.", hi: n => `Привет, ${n}!`, tapGift: "Нажмите на подарок 👆", tapP: "Там имя того, кому вы дарите",
   youSanta: "Вы — Тайный Санта для", noWish: "Пожеланий пока нет — бот напишет, когда появятся", wishOf: "Пожелания:", secret: "🤫 Никому не говорите!",
   msg: "💌 Написать получателю", msgPh: "Привет! Я твой Тайный Санта 🎅", reply: "✉️ Ответить Санте", replyPh: "Спасибо, Санта!", myWish: "✍️ Мои пожелания", wishPh: "Что бы вам хотелось получить?",
@@ -158,6 +160,10 @@ const TX = {
   excel: "📥 Excel в чат", excelP: "📥 Excel с парами", excelOk: "Файл отправлен в чат с ботом", edit: "✏️ Изменить список", editLocked: d => `Нельзя: ${d} чел. уже узнали. Сначала перемешайте заново.`,
   del: "🗑 Удалить игру", delQ: "Удалить игру? Это нельзя отменить.", deleted: "Игра удалена", join: "🙋 Я тоже участвую", noGame: "Игра не найдена — возможно, её удалили.",
   err: "Ошибка, попробуйте ещё раз", authErr: "Откройте мини-приложение из Telegram", pairs: "Все пары", st: ["▫️ ещё не зашёл", "✅ нашёл себя", "🎲 узнал"],
+  admin: "Админ-панель", admP: "Все игры во всех группах. Проверка честности, пары, перезапуск.", fairOk: "Честно: каждый дарит одному, никто себе, один общий круг",
+  fairBad: "Ошибка распределения — перемешайте заново", showPairs: "🔓 Показать, кто кому дарит", hidePairs: "🙈 Скрыть пары", resetAll: "♻️ Обнулить полностью",
+  admShuffleQ: "Перемешать заново? Кто уже узнал получателя — узнает заново. Участники и организатор получат уведомление.",
+  admResetQ: "Обнулить игру полностью? Все отвяжутся от имён, жеребьёвка начнётся с нуля. Участники и организатор получат уведомление.",
   budgetL: "💰", dateL: "📅", players: "участников", parseErr: "Не получилось прочитать файл — пришлите .xlsx или .csv", fromFile: n => `Из файла: ${n} имён`},
  uz: {sub: "Maxfiy Santa · qurʼa", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", none: "Hali oʻyin yoʻq — birinchisini yarating!",
   heroT: "Sovgʻalar tartibda 🎁", heroP: "Guruh roʻyxatini qoʻying — bot kim kimga berishini adolatli taqsimlaydi. Har kim faqat oʻz oluvchisini biladi.",
@@ -165,7 +171,9 @@ const TX = {
   list: "Ishtirokchilar — har biri yangi qatorda", listPh: "1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina", file: "📎 Excel / CSV yuklash", count: n => `Ishtirokchilar: ${n}`,
   make: "✨ Yaratish va aralashtirish", few: n => `Kamida 3 kishi kerak (hozir ${n})`, created: "🎉 Oʻyin yaratildi!", createdP: "Taqsimot qilindi — uni hech kim koʻrmaydi. Havolani guruhga yuboring:",
   share: "📤 Havolani ulashish", copy: "📋 Nusxa olish", copied: "Havola nusxalandi", openGame: "Oʻyinni ochish", back: "← Orqaga",
-  find: "Oʻzingizni toping", findPh: "🔎 Familiyani yozing…", sure: n => `Siz — ${n}misiz? Keyin faqat tashkilotchi oʻzgartira oladi.`, taken: "Bu ism band",
+  find: "Siz kimsiz?", findPh: "Familiya va ism", findP: "Familiya va ismingizni guruh roʻyxatidagidek aniq yozing, masalan: Fattayev Azimjon",
+  enter: "🎄 Oʻyinga kirish", needTwo: "Familiya ham, ism ham kerak", many: "Bir nechta odam mos — otasining ismini qoʻshing", nmNone: "Roʻyxatda topilmadi — yozilishini tekshiring",
+  takenBy: n => `${n} boshqa akkauntdan kirgan. Agar bu siz boʻlsangiz — tashkilotchiga yozing`, sure: n => `Siz — ${n}misiz? Keyin faqat tashkilotchi oʻzgartira oladi.`, taken: "Bu ism band",
   allTaken: "Barcha ismlar band. Tashkilotchiga yozing.", hi: n => `Salom, ${n}!`, tapGift: "Sovgʻani bosing 👆", tapP: "Ichida kimga sovgʻa berishingiz yozilgan",
   youSanta: "Siz shu kishining Yashirin Santasisiz", noWish: "Hali istak yoʻq — paydo boʻlsa, bot yozadi", wishOf: "Istaklari:", secret: "🤫 Hech kimga aytmang!",
   msg: "💌 Oluvchiga yozish", msgPh: "Salom! Men sening Yashirin Santangman 🎅", reply: "✉️ Santaga javob", replyPh: "Rahmat, Santa!", myWish: "✍️ Istaklarim", wishPh: "Nima olishni xohlaysiz?",
@@ -177,6 +185,10 @@ const TX = {
   excel: "📥 Excel chatga", excelP: "📥 Juftlar bilan Excel", excelOk: "Fayl bot chatiga yuborildi", edit: "✏️ Roʻyxatni oʻzgartirish", editLocked: d => `Mumkin emas: ${d} kishi bilgan. Avval qayta aralashtiring.`,
   del: "🗑 Oʻyinni oʻchirish", delQ: "Oʻyin oʻchirilsinmi? Qaytarib boʻlmaydi.", deleted: "Oʻyin oʻchirildi", join: "🙋 Men ham qatnashaman", noGame: "Oʻyin topilmadi — oʻchirilgan boʻlishi mumkin.",
   err: "Xato, qayta urinib koʻring", authErr: "Mini-ilovani Telegram ichida oching", pairs: "Barcha juftlar", st: ["▫️ hali kirmagan", "✅ oʻzini topdi", "🎲 bildi"],
+  admin: "Admin panel", admP: "Barcha guruhlardagi oʻyinlar. Adolat tekshiruvi, juftlar, qayta boshlash.", fairOk: "Adolatli: har kim bittaga beradi, oʻziga emas, bitta umumiy doira",
+  fairBad: "Taqsimotda xato — qayta aralashtiring", showPairs: "🔓 Kim kimga berishini koʻrsatish", hidePairs: "🙈 Juftlarni yashirish", resetAll: "♻️ Toʻliq nollash",
+  admShuffleQ: "Qayta aralashtiraymi? Bilganlar qaytadan biladi. Ishtirokchilar va tashkilotchiga xabar boradi.",
+  admResetQ: "Oʻyinni toʻliq nollaymi? Hamma ismlardan ajraladi, qurʼa noldan boshlanadi. Ishtirokchilar va tashkilotchiga xabar boradi.",
   budgetL: "💰", dateL: "📅", players: "ishtirokchi", parseErr: "Faylni oʻqib boʻlmadi — .xlsx yoki .csv yuboring", fromFile: n => `Fayldan: ${n} ta ism`}
 };
 const L = () => TX[S.lang] || TX.ru;
@@ -235,9 +247,11 @@ async function home() {
   const own = r.own.map(g => `<button class="item" data-o="${g.code}"><span class="ic">🎄</span><span><b>${esc(g.title)}</b><small>${g.n} ${l.players} · ✅ ${g.j} · 🎲 ${g.d}</small></span><span class="go">›</span></button>`).join("");
   const jn = r.joined.map(g => `<button class="item" data-o="${g.code}"><span class="ic">${g.drawn ? "🎁" : "❔"}</span><span><b>${esc(g.title)}</b><small>${g.drawn ? "🎲" : l.tapGift}</small></span><span class="go">›</span></button>`).join("");
   html(`<div class="card hero"><h2>${l.heroT}</h2><p>${l.heroP}</p><button class="btn gold" id="mk">${l.create}</button></div>
+    ${r.admin ? `<button class="btn ghost" id="adm" style="margin:0 0 12px;background:rgba(255,255,255,.14);color:#fff">👑 ${l.admin}</button>` : ""}
     ${jn ? `<div class="card"><h2>🎁 ${l.joined}</h2>${jn}</div>` : ""}
     <div class="card"><h2>🎄 ${l.own}</h2>${own || `<p class="muted">${l.none}</p>`}</div>`);
   $("#mk").onclick = () => { hap(); createView(); };
+  if ($("#adm")) $("#adm").onclick = () => { hap(); adminList(); };
   document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { hap(); openGame(b.dataset.o); });
 }
 
@@ -334,9 +348,12 @@ function orgSet(g) {
 function player(g) {
   const l = L();
   if (g.me === null) {
-    if (!g.free.length) return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<p class="muted">${l.allTaken}</p></div>`;
-    return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<h3>${l.find}</h3><input id="fq" placeholder="${l.findPh}">
-      <div class="names" id="nm">${namesHtml(g.free, "")}</div></div>`;
+    if (!g.free) return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<p class="muted">${l.allTaken}</p></div>`;
+    if (!(S.me && S.me.langSet)) return `<div class="card"><h2>🌐 Выберите язык / Tilni tanlang</h2>
+      <div class="row2"><button class="btn ghost" data-jl="ru">🇷🇺 Русский</button><button class="btn ghost" data-jl="uz">🇺🇿 Oʻzbekcha</button></div></div>`;
+    return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<h3>${l.find}</h3>
+      <p class="muted" style="margin:0 2px 8px">${l.findP}</p><input id="fq" placeholder="${l.findPh}" autocomplete="name">
+      <button class="btn" id="fgo">${l.enter}</button></div>`;
   }
   if (!g.drawn) {
     return `<div class="card" style="background:transparent;box-shadow:none;padding:0"><div class="giftzone">
@@ -393,10 +410,25 @@ function bind(g) {
   }));
   on("#sDel", () => confirmBox(l.delQ, async () => { const r = await api("/api/org", {code: c, op: "delete"}); if (r.ok) { toast(l.deleted); home(); } }));
   // участник
+  document.querySelectorAll("[data-jl]").forEach(b => b.onclick = async () => {
+    hap(); S.lang = b.dataset.jl; S.langSet = true; if (S.me) S.me.langSet = true; drawLang(); await api("/api/lang", {lang: S.lang}); render();
+  });
   const fq = $("#fq");
   if (fq) {
-    fq.oninput = () => { $("#nm").innerHTML = namesHtml(g.free, fq.value); bindNames(g); };
-    bindNames(g);
+    const go = async () => {
+      const text = fq.value.trim(); if (!text) return;
+      $("#fgo").disabled = true;
+      const r = await api("/api/claim", {code: g.code, text});
+      $("#fgo").disabled = false;
+      if (!r.ok) { toast(r.error === "need_two" ? l.needTwo : r.error === "many" ? l.many : r.error === "taken" ? l.takenBy(r.name) : r.error === "none" ? l.nmNone : l.err); hap("bad"); return; }
+      confirmBox(l.sure(r.match), async () => {
+        const x = await api("/api/claim", {code: g.code, text, confirm: true});
+        if (!x.ok) { toast(x.error === "taken" ? l.takenBy(x.name) : l.err); hap("bad"); return; }
+        S.game = x; S.tab = "me"; render(); hap("ok");
+      });
+    };
+    $("#fgo").onclick = go;
+    fq.onkeydown = e => { if (e.key === "Enter") go(); };
   }
   on("#gift", () => openGift(g));
   on("#mw", () => sheet(l.myWish, l.wishPh, g.myWish, l.save, async v => { const r = await api("/api/wish", {code: c, text: v}); if (r.ok) { S.game = r; render(); toast(l.wishSaved); hap("ok"); } else { toast(l.err); return false; } }));
@@ -425,6 +457,42 @@ async function openGift(g) {
   await new Promise(res => setTimeout(res, 650));
   if (!r.ok) { toast(L().err); el.classList.remove("open"); delete el.dataset.busy; return; }
   S.game = r; confetti(); hap("ok"); render();
+}
+
+// ---------- АДМИН ----------
+async function adminList() {
+  S.view = "admin"; setBack(home);
+  html('<div class="spin"><i></i></div>');
+  const r = await api("/api/admin", {op: "list"}), l = L();
+  if (!r.ok) { home(); return; }
+  html(`<button class="back" id="bk">${l.back}</button><div class="card"><h2>👑 ${l.admin} · ${r.games.length}</h2>
+    <p class="muted">${l.admP}</p>
+    ${r.games.map(g => `<button class="item" data-a="${g.code}"><span class="ic">${g.fair ? "🛡" : "⚠️"}</span><span><b>${esc(g.title)}</b>
+      <small>@${esc(g.owner)} · ${g.n} ${l.players} · ✅ ${g.j} · 🎲 ${g.d}</small></span><span class="go">›</span></button>`).join("") || `<p class="muted">${l.none}</p>`}</div>`);
+  $("#bk").onclick = home;
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { hap(); adminGame(b.dataset.a); });
+}
+async function adminGame(code, op) {
+  S.view = "admin"; setBack(adminList);
+  if (!op) html('<div class="spin"><i></i></div>');
+  const g = await api("/api/admin", {op: op || "game", code}), l = L();
+  if (!g.ok) { adminList(); return; }
+  if (g.deleted) { toast(l.deleted); adminList(); return; }
+  const show = S.admPairs === code;
+  html(`<button class="back" id="bk">${l.back}</button>
+   <div class="card"><h2>👑 ${esc(g.title)}</h2><p class="muted" style="margin:0">👤 @${esc(g.owner)}</p>${chipsOf(g)}
+    <div class="stats"><div><b>${g.n}</b>${l.total}</div><div><b>${g.j}</b>${l.joinedL}</div><div><b>${g.d}</b>${l.drawnL}</div></div>
+    <div class="linkbox" style="background:${g.fair.ok ? "#e3f7ee" : "#fff1f2"};color:${g.fair.ok ? "#0f6d48" : "#b4232f"}">${g.fair.ok ? "🛡 " + l.fairOk : "⚠️ " + l.fairBad}</div>
+    <button class="btn ghost small" id="pp">${show ? l.hidePairs : l.showPairs}</button></div>
+   <div class="card people">${g.people.map(p => `<div class="p"><span class="st">${p.drawn ? "🎲" : p.joined ? "✅" : "▫️"}</span>
+     <span class="nm">${esc(p.name)}${show ? ` → <b>🎁 ${esc(p.to)}</b>` : ""}<small>${p.un ? "@" + esc(p.un) : l.st[0].slice(2)}</small></span></div>`).join("")}</div>
+   <div class="card"><button class="btn ghost" id="as">${l.shuffle}</button><button class="btn ghost" id="ar">${l.resetAll}</button>
+    <button class="btn" id="ad" style="background:#fff;color:var(--red);box-shadow:none;border:1.5px solid #ffd0d5">${l.del}</button></div>`);
+  $("#bk").onclick = adminList;
+  $("#pp").onclick = () => { S.admPairs = show ? null : code; adminGame(code); };
+  $("#as").onclick = () => confirmBox(l.admShuffleQ, () => { adminGame(code, "shuffle"); toast(l.shuffled); });
+  $("#ar").onclick = () => confirmBox(l.admResetQ, () => { adminGame(code, "reset"); toast(l.shuffled); });
+  $("#ad").onclick = () => confirmBox(l.delQ, () => adminGame(code, "delete"));
 }
 
 // ---------- ЭФФЕКТЫ ----------
@@ -462,7 +530,7 @@ function drawLang() {
   $("#hsub").textContent = L().sub;
 }
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
-  hap(); S.lang = b.dataset.l; S.langSet = true; drawLang(); api("/api/lang", {lang: S.lang});
+  hap(); S.lang = b.dataset.l; S.langSet = true; if (S.me) S.me.langSet = true; drawLang(); api("/api/lang", {lang: S.lang});
   if (S.view === "game" && S.game) render(); else if (S.view === "create") createView(); else home();
 });
 
@@ -473,7 +541,7 @@ document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
   let code = qp.get("g") || "";
   try { const sp = tg.initDataUnsafe && tg.initDataUnsafe.start_param; if (!code && sp) code = sp.replace(/^g_/, ""); } catch (e) {}
   const me = await api("/api/me");
-  if (me.ok) { S.me = me; S.lang = me.lang || "ru"; S.langSet = true; drawLang(); }
+  if (me.ok) { S.me = me; S.lang = me.lang || "ru"; S.langSet = me.langSet; drawLang(); }
   if (code) openGame(code.toUpperCase()); else home();
 })();
 </script>
