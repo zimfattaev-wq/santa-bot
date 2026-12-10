@@ -23,7 +23,7 @@ import secrets
 import string
 from urllib.parse import quote
 
-from telegram import Update, InlineKeyboardButton as B, InlineKeyboardMarkup as KB, BotCommand
+from telegram import Update, InlineKeyboardButton as B, InlineKeyboardMarkup as KB, BotCommand, WebAppInfo, MenuButtonWebApp
 from telegram.constants import ParseMode
 from telegram.error import Forbidden, BadRequest
 from telegram.ext import (Application, CommandHandler, CallbackQueryHandler, MessageHandler,
@@ -36,6 +36,8 @@ log = logging.getLogger("santa")
 TOKEN = os.environ.get("BOT_TOKEN", "")
 STATE_FILE = os.environ.get("STATE_FILE") or ("/data/santa.json" if os.path.isdir("/data") else "santa.json")
 RND = random.SystemRandom()
+# адрес мини-приложения: WEBAPP_URL или домен Railway (Settings → Networking → Generate Domain)
+WEBAPP = (os.environ.get("WEBAPP_URL") or (("https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"]) if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")).rstrip("/")
 e = lambda s: html.escape(str(s or ""))
 PAGE = 24          # имён на странице выбора
 MIN_PEOPLE = 3
@@ -113,6 +115,7 @@ T = {
   "found": "🔎 Нашёл похожие имена:", "not_found": "🔎 Не нашёл «{q}». Выберите из списка или напишите иначе.",
   "lang_set": "✅ Язык: русский",
   "cancel": "Отменено.", "b_cancel": "✖️ Отмена",
+  "b_app": "🎄 Открыть мини-приложение", "b_app_game": "🎄 Открыть в мини-приложении",
  },
  "uz": {
   "hello": "🎅 <b>Yashirin Santa</b>\n\nOʻyin yarating, ishtirokchilar roʻyxatini yuboring — bot kim kimga sovgʻa berishini adolatli taqsimlaydi. "
@@ -182,6 +185,7 @@ T = {
   "found": "🔎 Oʻxshash ismlar:", "not_found": "🔎 «{q}» topilmadi. Roʻyxatdan tanlang yoki boshqacha yozing.",
   "lang_set": "✅ Til: oʻzbekcha",
   "cancel": "Bekor qilindi.", "b_cancel": "✖️ Bekor",
+  "b_app": "🎄 Mini-ilovani ochish", "b_app_game": "🎄 Mini-ilovada ochish",
  },
 }
 
@@ -386,9 +390,16 @@ async def reply(update, text, kb=None):
     await update.effective_chat.send_message(text, parse_mode=ParseMode.HTML, reply_markup=kb, disable_web_page_preview=True)
 
 
+def app_btn(uid, code=None):
+    if not WEBAPP:
+        return []
+    url = WEBAPP + (f"/?g={code}" if code else "/")
+    return [[B(tr(uid, "b_app_game" if code else "b_app"), web_app=WebAppInfo(url=url))]]
+
+
 def main_kb(uid):
-    return KB([[B(tr(uid, "new"), callback_data="new")], [B(tr(uid, "games"), callback_data="my")],
-               [B(tr(uid, "help"), callback_data="help"), B("🇷🇺 / 🇺🇿", callback_data="lang")]])
+    return KB(app_btn(uid) + [[B(tr(uid, "new"), callback_data="new")], [B(tr(uid, "games"), callback_data="my")],
+                              [B(tr(uid, "help"), callback_data="help"), B("🇷🇺 / 🇺🇿", callback_data="lang")]])
 
 
 def cancel_kb(uid):
@@ -404,7 +415,7 @@ def card_text(ctx, uid, g):
 def card_kb(ctx, uid, g):
     c = g["code"]
     share = f"https://t.me/share/url?url={quote(link(ctx, c))}&text={quote(tr(uid, 'share_text', t=g['title']))}"
-    rows = [[B(tr(uid, "b_share"), url=share)],
+    rows = [[B(tr(uid, "b_share"), url=share)]] + app_btn(uid, c) + [
             [B(tr(uid, "b_people"), callback_data=f"pl:{c}"), B(tr(uid, "b_excel"), callback_data=f"xl:{c}")],
             [B(tr(uid, "b_budget"), callback_data=f"bd:{c}"), B(tr(uid, "b_date"), callback_data=f"dt:{c}")],
             [B(tr(uid, "b_edit"), callback_data=f"ed:{c}"), B(tr(uid, "b_shuffle"), callback_data=f"sh:{c}")],
@@ -523,7 +534,7 @@ def player_kb(uid, g, code, i):
     s = santa_of(g, i)
     if g["people"][s].get("drawn"):
         rows.append([B(tr(uid, "b_reply"), callback_data=f"rp:{code}")])
-    return KB(rows)
+    return KB(app_btn(uid, code) + rows)
 
 
 async def open_game(update, ctx, code):
@@ -542,6 +553,8 @@ async def open_game(update, ctx, code):
         await reply(update, tr(uid, "join_none"))
         return
     ctx.user_data["wait"] = {"k": "find", "code": code}
+    if WEBAPP:
+        kb = KB(app_btn(uid, code) + list(kb.inline_keyboard))
     await reply(update, tr(uid, "join", t=e(g["title"]), extra=extra(uid, g)), kb)
 
 
@@ -830,6 +843,16 @@ async def on_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 
 async def post_init(app: Application):
+    import web
+    from types import SimpleNamespace
+    app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
+    if WEBAPP:
+        try:
+            await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="🎅 Санта", web_app=WebAppInfo(url=WEBAPP + "/")))
+        except Exception:
+            log.exception("menu button")
+    else:
+        log.warning("WEBAPP_URL / RAILWAY_PUBLIC_DOMAIN не задан — мини-приложение работает, но кнопки на него в боте не показываются")
     for lang, cmds in (("ru", [("start", "Главное меню"), ("new", "Создать игру"), ("games", "Мои игры"), ("help", "Как это работает"), ("lang", "Язык / Til")]),
                        ("uz", [("start", "Bosh menyu"), ("new", "Oʻyin yaratish"), ("games", "Oʻyinlarim"), ("help", "Qanday ishlaydi"), ("lang", "Til / Язык")])):
         try:

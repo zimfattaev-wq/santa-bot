@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Тайный Санта</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night1:#071430;--night2:#0f2a5c;--card:rgba(255,255,255,.96);--ink:#1b1f3b;--hint:#6b7194;--line:#e6e8f2;
+  --red:#d62839;--red2:#ff4d5e;--gold:#ffc94a;--green:#1f9d6b;--pine:#0f5d43;--snow:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;touch-action:manipulation}
+body{font-family:"Rubik",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 50% -10%,#1d3f86 0%,transparent 60%),linear-gradient(180deg,var(--night1),var(--night2) 70%,#123572);
+  background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+/* гирлянда */
+.garland{position:relative;height:34px;margin:0 -14px 4px;overflow:hidden}
+.garland:before{content:"";position:absolute;left:-10px;right:-10px;top:-14px;height:30px;border-bottom:2px solid #2b3a2e;border-radius:0 0 50% 50%/0 0 100% 100%}
+.garland i{position:absolute;top:10px;width:10px;height:15px;border-radius:50% 50% 45% 45%;animation:blink 1.6s infinite}
+.garland i:after{content:"";position:absolute;top:-4px;left:2px;width:6px;height:5px;background:#3a4a3c;border-radius:2px}
+@keyframes blink{0%,100%{opacity:1;filter:brightness(1.2) drop-shadow(0 0 6px currentColor)}50%{opacity:.35;filter:none}}
+header{display:flex;align-items:center;gap:10px;padding:2px 2px 12px;color:#fff}
+header .logo{font-size:34px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:.2px}
+header h1 small{display:block;font-size:12px;font-weight:500;color:#b9c6ef;letter-spacing:0}
+header .lang{margin-left:auto;display:flex;background:rgba(255,255,255,.12);border-radius:12px;padding:3px}
+header .lang button{border:0;background:none;color:#cfd8f6;font:600 13px Rubik,sans-serif;padding:6px 10px;border-radius:9px}
+header .lang button.on{background:#fff;color:var(--night2)}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 10px 30px rgba(3,10,30,.35);position:relative}
+.card h2{margin:0 0 10px;font-size:18px}
+.card h3{margin:14px 0 8px;font-size:15px;color:var(--hint);font-weight:600}
+.hero{background:linear-gradient(135deg,#d62839,#a4161a);color:#fff;overflow:hidden}
+.hero:after{content:"❄";position:absolute;right:-8px;top:-24px;font-size:120px;opacity:.12}
+.hero h2{font-size:22px;margin:0 0 6px}
+.hero p{margin:0;color:#ffe3e3;font-size:14px;line-height:1.45}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:14px;
+  font:700 16px Rubik,sans-serif;background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;box-shadow:0 6px 16px rgba(214,40,57,.35);margin-top:10px}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(180deg,#ffd76b,#f5b521);color:#4a2c00;box-shadow:0 6px 16px rgba(245,181,33,.35)}
+.btn.green{background:linear-gradient(180deg,#2bbf86,var(--green));box-shadow:0 6px 16px rgba(31,157,107,.35)}
+.btn.ghost{background:#f1f3fa;color:var(--ink);box-shadow:none}
+.btn.small{padding:10px;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.5}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row2 .btn{margin-top:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#f6f7fc;margin-top:8px;border:0;width:100%;text-align:left;font:inherit;color:inherit}
+.item .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.06);flex:none}
+.item b{display:block;font-size:15px}
+.item small{color:var(--hint);font-size:13px}
+.item .go{margin-left:auto;color:var(--hint);font-size:20px}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:16px Rubik,sans-serif;color:var(--ink);background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--red2)}
+textarea{min-height:170px;resize:vertical;line-height:1.45}
+label{display:block;font-size:13px;font-weight:600;color:var(--hint);margin:12px 2px 6px}
+.muted{color:var(--hint);font-size:14px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#fff4d6;color:#7a4b00;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip.g{background:#e3f7ee;color:#0f6d48}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.stats div{background:#f6f7fc;border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--hint)}
+.stats b{display:block;font-size:22px;color:var(--ink)}
+.bar{height:8px;background:#eef0f7;border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#7bd88f);border-radius:6px;transition:width .6s}
+.linkbox{display:flex;gap:6px;align-items:center;background:#f6f7fc;border-radius:14px;padding:10px 12px;font-size:13px;word-break:break-all;color:#3b4270;margin-top:8px}
+.people .p{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.people .p:last-child{border-bottom:0}
+.people .st{width:28px;text-align:center;font-size:18px}
+.people .nm{flex:1;min-width:0}
+.people .nm small{display:block;color:var(--hint);font-size:12px}
+.people button{border:0;background:#f1f3fa;border-radius:10px;padding:7px 9px;font-size:12px;color:var(--hint)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.names button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 10px;font:600 14px Rubik,sans-serif;color:var(--ink);text-align:left}
+.names button:active{border-color:var(--red2);background:#fff1f2}
+.tabs{display:flex;background:rgba(255,255,255,.12);border-radius:14px;padding:4px;margin:0 0 12px}
+.tabs button{flex:1;border:0;background:none;color:#d6defa;font:600 14px Rubik,sans-serif;padding:9px 4px;border-radius:11px}
+.tabs button.on{background:#fff;color:var(--night2)}
+/* подарок */
+.giftzone{text-align:center;padding:10px 0 4px}
+.gift{position:relative;width:170px;height:170px;margin:20px auto 10px;cursor:pointer}
+.gift .box{position:absolute;left:15px;right:15px;bottom:0;height:110px;background:linear-gradient(180deg,#e63946,#b5172a);border-radius:10px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.12),0 12px 24px rgba(0,0,0,.25)}
+.gift .lid{position:absolute;left:5px;right:5px;top:38px;height:34px;background:linear-gradient(180deg,#ff4d5e,#d62839);border-radius:8px;box-shadow:0 6px 10px rgba(0,0,0,.18);transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .7s}
+.gift .rib{position:absolute;left:50%;width:24px;margin-left:-12px;background:linear-gradient(90deg,#f5b521,#ffd76b,#f5b521)}
+.gift .box .rib{top:0;bottom:0}
+.gift .lid .rib{top:0;bottom:0}
+.gift .bow{position:absolute;top:-30px;left:50%;width:80px;margin-left:-40px;height:36px}
+.gift .bow:before,.gift .bow:after{content:"";position:absolute;top:4px;width:36px;height:28px;border:8px solid #ffc94a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.gift .bow:before{left:0;transform:rotate(-20deg)}.gift .bow:after{right:0;transform:rotate(20deg)}
+.gift.shake{animation:shake .5s 3}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg) scale(1.03)}75%{transform:rotate(7deg) scale(1.03)}}
+.gift.open .lid{transform:translateY(-120px) rotate(-25deg);opacity:0}
+.gift .glow{position:absolute;left:50%;top:40%;width:10px;height:10px;margin:-5px;border-radius:50%;box-shadow:0 0 0 0 rgba(255,201,74,.0);transition:box-shadow .8s}
+.gift.open .glow{box-shadow:0 0 90px 70px rgba(255,214,107,.75)}
+.tap{color:#fff;font-weight:600;opacity:.9;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.reveal{background:linear-gradient(135deg,#0f5d43,#1f9d6b);color:#fff;text-align:center;overflow:hidden}
+.reveal .lb{font-size:14px;color:#c9f3df}
+.reveal .nm{font-size:30px;font-weight:800;margin:8px 0 6px;text-shadow:0 3px 12px rgba(0,0,0,.25)}
+.reveal .wish{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:14px;text-align:left}
+.reveal:before,.reveal:after{content:"🎄";position:absolute;font-size:60px;opacity:.16;bottom:-10px}
+.reveal:before{left:-6px}.reveal:after{right:-6px}
+.pop{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(5,12,35,.6);display:flex;align-items:flex-end;justify-content:center}
+.modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111a3a;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90%}
+.spin{display:flex;justify-content:center;padding:40px}.spin i{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.back{border:0;background:rgba(255,255,255,.14);color:#fff;font:600 14px Rubik,sans-serif;padding:8px 12px;border-radius:12px;margin:0 0 10px}
+.empty{color:#c9d3f3;text-align:center;padding:14px;font-size:14px}
+.white{color:#fff}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <div class="garland" id="garland"></div>
+  <header>
+    <span class="logo">🎅</span>
+    <h1 id="htitle">Тайный Санта<small id="hsub"></small></h1>
+    <div class="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button></div>
+  </header>
+  <main id="app"><div class="spin"><i></i></div></main>
+</div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+try { tg.ready(); tg.expand(); tg.setHeaderColor("#071430"); tg.setBackgroundColor("#071430"); } catch (e) {}
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hap = (t = "light") => { try { t === "ok" ? tg.HapticFeedback.notificationOccurred("success") : t === "bad" ? tg.HapticFeedback.notificationOccurred("error") : tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
+const S = {lang: "ru", me: null, view: "home", code: null, game: null, tab: "game"};
+
+const TX = {
+ ru: {sub: "новогодняя жеребьёвка", create: "🎄 Создать игру", own: "Мои игры", joined: "Я участвую", none: "Пока игр нет — создайте первую!",
+  heroT: "Подарки без суеты 🎁", heroP: "Вставьте список группы — бот честно распределит, кто кому дарит. Каждый узнает только своего получателя.",
+  title: "Название", titlePh: "Тайный Санта ММТ-403/26", budget: "Бюджет", budgetPh: "до 100 000 сум", date: "Дата обмена", datePh: "27 декабря",
+  list: "Участники — по одному в строке", listPh: "1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина", file: "📎 Загрузить Excel / CSV", count: n => `Участников: ${n}`,
+  make: "✨ Создать и перемешать", few: n => `Нужно минимум 3 участника (сейчас ${n})`, created: "🎉 Игра создана!", createdP: "Распределение уже сделано — его никто не видит. Отправьте ссылку группе:",
+  share: "📤 Поделиться ссылкой", copy: "📋 Копировать", copied: "Ссылка скопирована", openGame: "Открыть игру", back: "← Назад",
+  find: "Найдите себя", findPh: "🔎 Начните писать фамилию…", sure: n => `Вы — ${n}? Потом поменять сможет только организатор.`, taken: "Это имя уже занято",
+  allTaken: "Все имена заняты. Напишите организатору.", hi: n => `Привет, ${n}!`, tapGift: "Нажмите на подарок 👆", tapP: "Там имя того, кому вы дарите",
+  youSanta: "Вы — Тайный Санта для", noWish: "Пожеланий пока нет — бот напишет, когда появятся", wishOf: "Пожелания:", secret: "🤫 Никому не говорите!",
+  msg: "💌 Написать получателю", msgPh: "Привет! Я твой Тайный Санта 🎅", reply: "✉️ Ответить Санте", replyPh: "Спасибо, Санта!", myWish: "✍️ Мои пожелания", wishPh: "Что бы вам хотелось получить?",
+  send: "Отправить", save: "Сохранить", cancel: "Отмена", sent: "Отправлено анонимно ✅", saved: "Сохранено ✅", wait: "Получатель ещё не зашёл в бота — попробуйте позже",
+  wishSaved: "Пожелания сохранены — их увидит только ваш Санта", tGame: "Игра", tPeople: "Участники", tSet: "Настройки", tMe: "Я участник",
+  joinedL: "нашли себя", drawnL: "узнали", total: "всего", unbind: "Отвязать", unbindQ: n => `Отвязать ${n}? Имя снова станет свободным.`,
+  shuffle: "🔀 Перемешать заново", shuffleQ: d => d ? `${d} чел. уже узнали получателя — им придётся узнать заново. Перемешать?` : "Перемешать участников заново?",
+  shuffled: "Перемешано заново 🔀", reveal: "🔓 Показать все пары", revealQ: "Вы увидите, кто кому дарит — в том числе, кто дарит вам. Показать?",
+  excel: "📥 Excel в чат", excelP: "📥 Excel с парами", excelOk: "Файл отправлен в чат с ботом", edit: "✏️ Изменить список", editLocked: d => `Нельзя: ${d} чел. уже узнали. Сначала перемешайте заново.`,
+  del: "🗑 Удалить игру", delQ: "Удалить игру? Это нельзя отменить.", deleted: "Игра удалена", join: "🙋 Я тоже участвую", noGame: "Игра не найдена — возможно, её удалили.",
+  err: "Ошибка, попробуйте ещё раз", authErr: "Откройте мини-приложение из Telegram", pairs: "Все пары", st: ["▫️ ещё не зашёл", "✅ нашёл себя", "🎲 узнал"],
+  budgetL: "💰", dateL: "📅", players: "участников", parseErr: "Не получилось прочитать файл — пришлите .xlsx или .csv", fromFile: n => `Из файла: ${n} имён`},
+ uz: {sub: "yangi yil qur'asi", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", none: "Hali oʻyin yoʻq — birinchisini yarating!",
+  heroT: "Sovgʻalar tartibda 🎁", heroP: "Guruh roʻyxatini qoʻying — bot kim kimga berishini adolatli taqsimlaydi. Har kim faqat oʻz oluvchisini biladi.",
+  title: "Nomi", titlePh: "Yashirin Santa MMT-403/26", budget: "Byudjet", budgetPh: "100 000 soʻmgacha", date: "Almashish sanasi", datePh: "27-dekabr",
+  list: "Ishtirokchilar — har biri yangi qatorda", listPh: "1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina", file: "📎 Excel / CSV yuklash", count: n => `Ishtirokchilar: ${n}`,
+  make: "✨ Yaratish va aralashtirish", few: n => `Kamida 3 kishi kerak (hozir ${n})`, created: "🎉 Oʻyin yaratildi!", createdP: "Taqsimot qilindi — uni hech kim koʻrmaydi. Havolani guruhga yuboring:",
+  share: "📤 Havolani ulashish", copy: "📋 Nusxa olish", copied: "Havola nusxalandi", openGame: "Oʻyinni ochish", back: "← Orqaga",
+  find: "Oʻzingizni toping", findPh: "🔎 Familiyani yozing…", sure: n => `Siz — ${n}misiz? Keyin faqat tashkilotchi oʻzgartira oladi.`, taken: "Bu ism band",
+  allTaken: "Barcha ismlar band. Tashkilotchiga yozing.", hi: n => `Salom, ${n}!`, tapGift: "Sovgʻani bosing 👆", tapP: "Ichida kimga sovgʻa berishingiz yozilgan",
+  youSanta: "Siz shu kishining Yashirin Santasisiz", noWish: "Hali istak yoʻq — paydo boʻlsa, bot yozadi", wishOf: "Istaklari:", secret: "🤫 Hech kimga aytmang!",
+  msg: "💌 Oluvchiga yozish", msgPh: "Salom! Men sening Yashirin Santangman 🎅", reply: "✉️ Santaga javob", replyPh: "Rahmat, Santa!", myWish: "✍️ Istaklarim", wishPh: "Nima olishni xohlaysiz?",
+  send: "Yuborish", save: "Saqlash", cancel: "Bekor", sent: "Anonim yuborildi ✅", saved: "Saqlandi ✅", wait: "Oluvchi hali botga kirmagan — keyinroq urinib koʻring",
+  wishSaved: "Istaklar saqlandi — faqat Santangiz koʻradi", tGame: "Oʻyin", tPeople: "Ishtirokchilar", tSet: "Sozlamalar", tMe: "Men ishtirokchi",
+  joinedL: "oʻzini topdi", drawnL: "bildi", total: "jami", unbind: "Ajratish", unbindQ: n => `${n} ajratilsinmi? Ism yana boʻsh boʻladi.`,
+  shuffle: "🔀 Qayta aralashtirish", shuffleQ: d => d ? `${d} kishi allaqachon bilgan — qaytadan bilishlari kerak boʻladi. Aralashtiraymi?` : "Qayta aralashtiraymi?",
+  shuffled: "Qayta aralashtirildi 🔀", reveal: "🔓 Barcha juftlar", revealQ: "Kim kimga berishini, jumladan sizga kim berishini koʻrasiz. Koʻrsataymi?",
+  excel: "📥 Excel chatga", excelP: "📥 Juftlar bilan Excel", excelOk: "Fayl bot chatiga yuborildi", edit: "✏️ Roʻyxatni oʻzgartirish", editLocked: d => `Mumkin emas: ${d} kishi bilgan. Avval qayta aralashtiring.`,
+  del: "🗑 Oʻyinni oʻchirish", delQ: "Oʻyin oʻchirilsinmi? Qaytarib boʻlmaydi.", deleted: "Oʻyin oʻchirildi", join: "🙋 Men ham qatnashaman", noGame: "Oʻyin topilmadi — oʻchirilgan boʻlishi mumkin.",
+  err: "Xato, qayta urinib koʻring", authErr: "Mini-ilovani Telegram ichida oching", pairs: "Barcha juftlar", st: ["▫️ hali kirmagan", "✅ oʻzini topdi", "🎲 bildi"],
+  budgetL: "💰", dateL: "📅", players: "ishtirokchi", parseErr: "Faylni oʻqib boʻlmadi — .xlsx yoki .csv yuboring", fromFile: n => `Fayldan: ${n} ta ism`}
+};
+const L = () => TX[S.lang] || TX.ru;
+
+async function api(path, body = {}) {
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", "X-Init-Data": tg ? tg.initData : ""}, body: JSON.stringify(body)});
+    return await r.json();
+  } catch (e) { return {ok: false, error: "net"}; }
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function confirmBox(text, cb) { try { tg.showConfirm(text, ok => ok && cb()); } catch (e) { if (confirm(text)) cb(); } }
+function html(h) { $("#app").innerHTML = h; }
+function setBack(fn) { try { if (fn) { tg.BackButton.show(); tg.BackButton.offClick(S._back || (() => {})); S._back = fn; tg.BackButton.onClick(fn); } else { tg.BackButton.hide(); } } catch (e) {} }
+function shareLink(link, title) {
+  const text = S.lang === "uz" ? `🎅 Yashirin Santa: ${title}! Bos, oʻzingni top va kimga sovgʻa berishingni bil 🎁` : `🎅 Тайный Санта: ${title}! Нажми, найди себя в списке и узнай, кому даришь 🎁`;
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  try { tg.openTelegramLink(url); } catch (e) { window.open(url, "_blank"); }
+}
+function copy(t) { try { navigator.clipboard.writeText(t); toast(L().copied); } catch (e) { toast(t); } }
+function chipsOf(g) {
+  const c = [];
+  if (g.budget) c.push(`<span class="chip">💰 ${esc(g.budget)}</span>`);
+  if (g.date) c.push(`<span class="chip g">📅 ${esc(g.date)}</span>`);
+  return c.length ? `<div class="chips">${c.join("")}</div>` : "";
+}
+function sheet(title, ph, val, btn, onOk) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet"><h2 style="margin:0 0 10px;font-size:18px">${esc(title)}</h2><textarea id="shTa" placeholder="${esc(ph)}" style="min-height:120px">${esc(val || "")}</textarea>
+    <div class="row2"><button class="btn ghost" id="shNo">${L().cancel}</button><button class="btn" id="shOk">${esc(btn)}</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.querySelector("#shNo").onclick = () => m.remove();
+  m.querySelector("#shOk").onclick = async () => { const v = m.querySelector("#shTa").value.trim(); const b = m.querySelector("#shOk"); b.disabled = true; if (await onOk(v) !== false) m.remove(); else b.disabled = false; };
+  setTimeout(() => m.querySelector("#shTa").focus(), 100);
+}
+function input1(title, ph, val, onOk) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<div class="sheet"><h2 style="margin:0 0 10px;font-size:18px">${esc(title)}</h2><input id="inV" placeholder="${esc(ph)}" value="${esc(val || "")}">
+    <div class="row2"><button class="btn ghost" id="inNo">${L().cancel}</button><button class="btn" id="inOk">${L().save}</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.querySelector("#inNo").onclick = () => m.remove();
+  m.querySelector("#inOk").onclick = async () => { await onOk(m.querySelector("#inV").value.trim()); m.remove(); };
+  setTimeout(() => m.querySelector("#inV").focus(), 100);
+}
+
+// ---------- ГЛАВНАЯ ----------
+async function home() {
+  S.view = "home"; S.code = null; setBack(null);
+  html('<div class="spin"><i></i></div>');
+  const r = await api("/api/me");
+  if (!r.ok) { html(`<div class="card"><h2>🎅</h2><p class="muted">${r.error === "auth" ? L().authErr : L().err}</p></div>`); return; }
+  S.me = r; if (!S.langSet) { S.lang = r.lang || "ru"; S.langSet = true; drawLang(); }
+  const l = L();
+  const own = r.own.map(g => `<button class="item" data-o="${g.code}"><span class="ic">🎄</span><span><b>${esc(g.title)}</b><small>${g.n} ${l.players} · ✅ ${g.j} · 🎲 ${g.d}</small></span><span class="go">›</span></button>`).join("");
+  const jn = r.joined.map(g => `<button class="item" data-o="${g.code}"><span class="ic">${g.drawn ? "🎁" : "❔"}</span><span><b>${esc(g.title)}</b><small>${g.drawn ? "🎲" : l.tapGift}</small></span><span class="go">›</span></button>`).join("");
+  html(`<div class="card hero"><h2>${l.heroT}</h2><p>${l.heroP}</p><button class="btn gold" id="mk">${l.create}</button></div>
+    ${jn ? `<div class="card"><h2>🎁 ${l.joined}</h2>${jn}</div>` : ""}
+    <div class="card"><h2>🎄 ${l.own}</h2>${own || `<p class="muted">${l.none}</p>`}</div>`);
+  $("#mk").onclick = () => { hap(); createView(); };
+  document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { hap(); openGame(b.dataset.o); });
+}
+
+// ---------- СОЗДАНИЕ ----------
+function countNames(t) { return t.split(/\n+/).map(x => x.replace(/^\s*(?:[-–—•*·]+|\(?\d{1,4}\s*[.)\-–:]?)\s*/, "").trim()).filter(x => x && !/^[\d\s.,]+$/.test(x)).length; }
+function createView() {
+  S.view = "create"; setBack(home);
+  const l = L(), d = S.draft || {};
+  html(`<button class="back" id="bk">${l.back}</button>
+   <div class="card"><h2>${l.create}</h2>
+    <label>${l.title}</label><input id="cT" placeholder="${l.titlePh}" value="${esc(d.title || "")}" maxlength="80">
+    <div class="row2"><div><label>${l.budget}</label><input id="cB" placeholder="${l.budgetPh}" value="${esc(d.budget || "")}"></div>
+      <div><label>${l.date}</label><input id="cD" placeholder="${l.datePh}" value="${esc(d.date || "")}"></div></div>
+    <label>${l.list}</label><textarea id="cL" placeholder="${l.listPh}">${esc(d.list || "")}</textarea>
+    <div class="muted" id="cN" style="margin:6px 2px 0"></div>
+    <button class="btn ghost small" id="cF">${l.file}</button><input type="file" id="cFile" accept=".xlsx,.xlsm,.csv,.txt" hidden>
+    <button class="btn" id="cGo">${l.make}</button></div>`);
+  const upd = () => { const n = countNames($("#cL").value); $("#cN").textContent = l.count(n); S.draft = {title: $("#cT").value, budget: $("#cB").value, date: $("#cD").value, list: $("#cL").value}; };
+  ["#cT", "#cB", "#cD", "#cL"].forEach(s => $(s).oninput = upd); upd();
+  $("#bk").onclick = home;
+  $("#cF").onclick = () => $("#cFile").click();
+  $("#cFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(f); });
+    const r = await api("/api/parse", {name: f.name, b64});
+    if (!r.ok) { toast(l.parseErr); hap("bad"); return; }
+    $("#cL").value = r.names.map((n, i) => `${i + 1}. ${n}`).join("\n"); upd(); toast(l.fromFile(r.names.length)); hap("ok");
+  };
+  $("#cGo").onclick = async () => {
+    const n = countNames($("#cL").value);
+    if (n < 3) { toast(l.few(n)); hap("bad"); return; }
+    $("#cGo").disabled = true;
+    const r = await api("/api/create", {title: $("#cT").value, budget: $("#cB").value, date: $("#cD").value, list: $("#cL").value});
+    $("#cGo").disabled = false;
+    if (!r.ok) { toast(r.error === "few" ? l.few(r.n) : l.err); hap("bad"); return; }
+    S.draft = null; hap("ok"); confetti();
+    html(`<div class="card hero pop"><h2>${l.created}</h2><p>${l.createdP}</p></div>
+      <div class="card"><div class="linkbox">🔗 ${esc(r.link)}</div>
+      <button class="btn gold" id="sh">${l.share}</button><div class="row2"><button class="btn ghost" id="cp">${l.copy}</button><button class="btn green" id="og">${l.openGame}</button></div></div>`);
+    const title = $("#cT") ? $("#cT").value : "";
+    $("#sh").onclick = () => shareLink(r.link, title || l.titlePh);
+    $("#cp").onclick = () => copy(r.link);
+    $("#og").onclick = () => openGame(r.code);
+  };
+}
+
+// ---------- ИГРА ----------
+async function openGame(code, keepTab) {
+  S.view = "game"; S.code = code; if (!keepTab) S.tab = null; setBack(home);
+  html('<div class="spin"><i></i></div>');
+  const g = await api("/api/game", {code});
+  if (!g.ok) { html(`<button class="back" id="bk">${L().back}</button><div class="card"><h2>😕</h2><p class="muted">${L().noGame}</p></div>`); $("#bk").onclick = home; return; }
+  S.game = g;
+  if (!S.tab) S.tab = g.owner ? "game" : "me";
+  render();
+}
+function render() {
+  const g = S.game, l = L();
+  let top = `<button class="back" id="bk">${l.back}</button>`;
+  if (g.owner) top += `<div class="tabs">${[["game", l.tGame], ["people", l.tPeople], ["set", l.tSet], ["me", l.tMe]].map(([k, t]) => `<button data-t="${k}" class="${S.tab === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  const body = S.tab === "game" ? orgGame(g) : S.tab === "people" ? orgPeople(g) : S.tab === "set" ? orgSet(g) : player(g);
+  html(top + body);
+  $("#bk").onclick = home;
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { hap(); S.tab = b.dataset.t; render(); });
+  bind(g);
+}
+function orgGame(g) {
+  const l = L(), pct = g.n ? Math.round(100 * g.d / g.n) : 0;
+  return `<div class="card"><h2>🎄 ${esc(g.title)}</h2>${chipsOf(g)}
+    <div class="stats"><div><b>${g.n}</b>${l.total}</div><div><b>${g.j}</b>${l.joinedL}</div><div><b>${g.d}</b>${l.drawnL}</div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="linkbox">🔗 ${esc(g.link)}</div>
+    <button class="btn gold" id="sh">${l.share}</button><button class="btn ghost small" id="cp">${l.copy}</button>
+    ${g.me === null ? `<button class="btn green small" id="jn">${l.join}</button>` : ""}</div>`;
+}
+function orgPeople(g) {
+  const l = L();
+  return `<div class="card people"><h2>👥 ${l.tPeople} · ${g.n}</h2>${g.people.map(p => `<div class="p"><span class="st">${p.drawn ? "🎲" : p.joined ? "✅" : "▫️"}</span>
+    <span class="nm">${esc(p.name)}<small>${p.un ? "@" + esc(p.un) + " · " : ""}${l.st[p.drawn ? 2 : p.joined ? 1 : 0].slice(2)}</small></span>
+    ${p.joined ? `<button data-ub="${p.i}">${l.unbind}</button>` : ""}</div>`).join("")}</div>`;
+}
+function orgSet(g) {
+  const l = L();
+  return `<div class="card"><h2>⚙️ ${l.tSet}</h2>
+    <button class="item" id="sT"><span class="ic">✏️</span><span><b>${l.title}</b><small>${esc(g.title)}</small></span><span class="go">›</span></button>
+    <button class="item" id="sB"><span class="ic">💰</span><span><b>${l.budget}</b><small>${esc(g.budget || "—")}</small></span><span class="go">›</span></button>
+    <button class="item" id="sD"><span class="ic">📅</span><span><b>${l.date}</b><small>${esc(g.date || "—")}</small></span><span class="go">›</span></button>
+    <button class="btn ghost" id="sE">${l.edit}</button>
+    <button class="btn ghost" id="sS">${l.shuffle}</button>
+    <div class="row2"><button class="btn ghost small" id="sX">${l.excel}</button><button class="btn ghost small" id="sR">${l.reveal}</button></div>
+    <div id="pairs"></div>
+    <button class="btn" id="sDel" style="background:#fff;color:var(--red);box-shadow:none;border:1.5px solid #ffd0d5">${l.del}</button></div>`;
+}
+function player(g) {
+  const l = L();
+  if (g.me === null) {
+    if (!g.free.length) return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<p class="muted">${l.allTaken}</p></div>`;
+    return `<div class="card"><h2>🎅 ${esc(g.title)}</h2>${chipsOf(g)}<h3>${l.find}</h3><input id="fq" placeholder="${l.findPh}">
+      <div class="names" id="nm">${namesHtml(g.free, "")}</div></div>`;
+  }
+  if (!g.drawn) {
+    return `<div class="card" style="background:transparent;box-shadow:none;padding:0"><div class="giftzone">
+      <div class="white" style="font-size:18px;font-weight:700">${l.hi(esc(g.myName))}</div>${chipsOf(g)}
+      <div class="gift" id="gift"><div class="glow"></div><div class="box"><div class="rib"></div></div><div class="lid"><div class="rib"></div><div class="bow"></div></div></div>
+      <div class="tap">${l.tapGift}</div><div class="empty">${l.tapP}</div></div></div>
+      <button class="btn ghost" id="mw">${l.myWish}</button>`;
+  }
+  const r = g.recipient;
+  return `<div class="card reveal pop"><div class="lb">${l.youSanta}</div><div class="nm">🎁 ${esc(r.name)}</div>
+      <div class="wish">${r.wish ? `📝 <b>${l.wishOf}</b> ${esc(r.wish)}` : `📝 ${l.noWish}`}</div>
+      <div style="margin-top:10px;font-size:14px">${l.secret}</div></div>
+    ${chipsOf(g) ? `<div class="card" style="padding:12px 16px">${chipsOf(g)}</div>` : ""}
+    <div class="card"><button class="btn" id="ms">${l.msg}</button>
+    ${g.santaDrawn ? `<button class="btn green" id="rp">${l.reply}</button>` : ""}
+    <button class="btn ghost" id="mw">${l.myWish}</button>
+    ${g.myWish ? `<p class="muted" style="margin:8px 2px 0">📝 ${esc(g.myWish)}</p>` : ""}</div>`;
+}
+function namesHtml(list, q) {
+  q = q.trim().toLowerCase();
+  const f = q ? list.filter(x => x.name.toLowerCase().includes(q)) : list;
+  return f.map(x => `<button data-i="${x.i}">${esc(x.name)}</button>`).join("") || `<div class="muted" style="grid-column:1/-1">—</div>`;
+}
+function bind(g) {
+  const l = L(), c = g.code;
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on("#sh", () => { hap(); shareLink(g.link, g.title); });
+  on("#cp", () => copy(g.link));
+  on("#jn", () => { S.tab = "me"; render(); });
+  document.querySelectorAll("[data-ub]").forEach(b => b.onclick = () => {
+    const p = g.people[+b.dataset.ub];
+    confirmBox(l.unbindQ(p.name), async () => { const r = await api("/api/org", {code: c, op: "unbind", i: p.i}); if (r.ok) { S.game = r; render(); hap("ok"); } });
+  });
+  const setF = (k, title, ph) => input1(title, ph, g[k], async v => { const r = await api("/api/org", {code: c, op: "set", [k]: v}); if (r.ok) { S.game = r; render(); toast(l.saved); } });
+  on("#sT", () => setF("title", l.title, l.titlePh));
+  on("#sB", () => setF("budget", l.budget, l.budgetPh));
+  on("#sD", () => setF("date", l.date, l.datePh));
+  on("#sE", () => {
+    if (g.d) { toast(l.editLocked(g.d)); hap("bad"); return; }
+    sheet(l.edit, l.listPh, g.people.map((p, i) => `${i + 1}. ${p.name}`).join("\n"), l.save, async v => {
+      const r = await api("/api/org", {code: c, op: "edit", list: v});
+      if (!r.ok) { toast(r.error === "few" ? l.few(r.n) : r.error === "locked" ? l.editLocked(r.d) : l.err); return false; }
+      S.game = r; render(); toast(l.saved);
+    });
+  });
+  on("#sS", () => confirmBox(l.shuffleQ(g.d), async () => { const r = await api("/api/org", {code: c, op: "shuffle"}); if (r.ok) { S.game = r; render(); toast(l.shuffled); hap("ok"); } }));
+  on("#sX", async () => { const r = await api("/api/org", {code: c, op: "excel"}); toast(r.ok ? l.excelOk : l.err); });
+  on("#sR", () => confirmBox(l.revealQ, async () => {
+    const r = await api("/api/org", {code: c, op: "reveal"});
+    if (!r.ok) return;
+    $("#pairs").innerHTML = `<h3>${l.pairs}</h3><div class="people">${r.pairs.map(([a, b]) => `<div class="p"><span class="st">🎅</span><span class="nm">${esc(a)} → <b>${esc(b)}</b></span></div>`).join("")}</div>
+      <button class="btn ghost small" id="sXp">${l.excelP}</button>`;
+    $("#sXp").onclick = async () => { const x = await api("/api/org", {code: c, op: "excel", pairs: true}); toast(x.ok ? l.excelOk : l.err); };
+  }));
+  on("#sDel", () => confirmBox(l.delQ, async () => { const r = await api("/api/org", {code: c, op: "delete"}); if (r.ok) { toast(l.deleted); home(); } }));
+  // участник
+  const fq = $("#fq");
+  if (fq) {
+    fq.oninput = () => { $("#nm").innerHTML = namesHtml(g.free, fq.value); bindNames(g); };
+    bindNames(g);
+  }
+  on("#gift", () => openGift(g));
+  on("#mw", () => sheet(l.myWish, l.wishPh, g.myWish, l.save, async v => { const r = await api("/api/wish", {code: c, text: v}); if (r.ok) { S.game = r; render(); toast(l.wishSaved); hap("ok"); } else { toast(l.err); return false; } }));
+  on("#ms", () => sheet(l.msg, l.msgPh, "", l.send, async v => { if (!v) return false; const r = await api("/api/msg", {code: c, text: v}); toast(r.ok ? l.sent : r.error === "wait" ? l.wait : l.err); if (r.ok) hap("ok"); }));
+  on("#rp", () => sheet(l.reply, l.replyPh, "", l.send, async v => { if (!v) return false; const r = await api("/api/reply", {code: c, text: v}); toast(r.ok ? l.sent : r.error === "wait" ? l.wait : l.err); if (r.ok) hap("ok"); }));
+}
+function bindNames(g) {
+  const l = L();
+  document.querySelectorAll("#nm [data-i]").forEach(b => b.onclick = () => {
+    hap(); const x = g.free.find(y => y.i === +b.dataset.i);
+    confirmBox(l.sure(x.name), async () => {
+      const r = await api("/api/claim", {code: g.code, i: x.i});
+      if (!r.ok) { toast(r.error === "taken" ? l.taken : l.err); hap("bad"); openGame(g.code, true); return; }
+      S.game = r; S.tab = "me"; render(); hap("ok");
+    });
+  });
+}
+async function openGift(g) {
+  const el = $("#gift"); if (!el || el.dataset.busy) return;
+  el.dataset.busy = 1; hap("medium");
+  el.classList.add("shake");
+  const req = api("/api/draw", {code: g.code});
+  await new Promise(r => setTimeout(r, 1500));
+  el.classList.remove("shake"); el.classList.add("open"); hap("heavy");
+  const r = await req;
+  await new Promise(res => setTimeout(res, 650));
+  if (!r.ok) { toast(L().err); el.classList.remove("open"); delete el.dataset.busy; return; }
+  S.game = r; confetti(); hap("ok"); render();
+}
+
+// ---------- ЭФФЕКТЫ ----------
+(function garland() {
+  const g = $("#garland"), cols = ["#ff4d5e", "#ffc94a", "#2bd67b", "#4dabff", "#ff7ae0"], w = Math.min(window.innerWidth, 560) + 28;
+  let h = ""; for (let x = 8, k = 0; x < w; x += 26, k++) { const y = 10 + Math.sin((x / w) * Math.PI) * 6; h += `<i style="left:${x}px;top:${y}px;background:${cols[k % 5]};color:${cols[k % 5]};animation-delay:${(k % 5) * .3}s"></i>`; }
+  g.innerHTML = h;
+})();
+(function snow() {
+  const c = $("#snow"), x = c.getContext("2d"); let W, H, F = [];
+  const rs = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; };
+  rs(); addEventListener("resize", rs);
+  for (let i = 0; i < 70; i++) F.push({x: Math.random() * W, y: Math.random() * H, r: (Math.random() * 2.2 + .8) * devicePixelRatio, s: Math.random() * .6 + .3, d: Math.random() * Math.PI * 2});
+  (function loop() {
+    x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.85)";
+    for (const f of F) { f.y += f.s * devicePixelRatio; f.d += .01; f.x += Math.sin(f.d) * .4 * devicePixelRatio; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill(); }
+    requestAnimationFrame(loop);
+  })();
+})();
+function confetti() {
+  const c = $("#confetti"), x = c.getContext("2d"), dpr = devicePixelRatio;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+  const cols = ["#ff4d5e", "#ffc94a", "#2bd67b", "#4dabff", "#fff"], P = [];
+  for (let i = 0; i < 140; i++) P.push({x: c.width / 2, y: c.height * .42, vx: (Math.random() - .5) * 16 * dpr, vy: (Math.random() * -14 - 4) * dpr, s: (Math.random() * 6 + 4) * dpr, c: cols[i % 5], r: Math.random() * 6, vr: Math.random() * .3 - .15});
+  let t = 0;
+  (function loop() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of P) { p.vy += .45 * dpr; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); x.restore(); }
+    if (++t < 160) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+function drawLang() {
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === S.lang));
+  $("#htitle").firstChild.textContent = S.lang === "uz" ? "Yashirin Santa" : "Тайный Санта";
+  $("#hsub").textContent = L().sub;
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  hap(); S.lang = b.dataset.l; S.langSet = true; drawLang(); api("/api/lang", {lang: S.lang});
+  if (S.view === "game" && S.game) render(); else if (S.view === "create") createView(); else home();
+});
+
+// ---------- СТАРТ ----------
+(async function start() {
+  drawLang();
+  const qp = new URLSearchParams(location.search);
+  let code = qp.get("g") || "";
+  try { const sp = tg.initDataUnsafe && tg.initDataUnsafe.start_param; if (!code && sp) code = sp.replace(/^g_/, ""); } catch (e) {}
+  const me = await api("/api/me");
+  if (me.ok) { S.me = me; S.lang = me.lang || "ru"; S.langSet = true; drawLang(); }
+  if (code) openGame(code.toUpperCase()); else home();
+})();
+</script>
+</body>
+</html>
