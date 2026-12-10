@@ -45,6 +45,7 @@ MIN_PEOPLE = 3
 # ================== ОПИСАНИЕ БОТА (профиль) ==================
 DESC_RU = '🎅 Santify — твой помощник в организации Тайного Санты!\n\nСоздавай группы, добавляй участников через Excel или обычный список и запускай автоматическую жеребьёвку.\n\n🎁 Каждый участник узнаёт в личных сообщениях, кому он должен подарить подарок.\n🎲 Случайное распределение без повторений.\n👥 Несколько независимых групп.\n🤫 Полная конфиденциальность результатов.\n\nSantify — дари подарки, сохраняй интригу! 🎄\n\n👤 Создатель: @fedex_azim'
 DESC_UZ = '🎅 Santify — Maxfiy Santa oʻyinini tashkil qilishda yordamchingiz!\n\nGuruhlar yarating, ishtirokchilarni Excel yoki oddiy roʻyxat orqali qoʻshing va avtomatik qurʼa tashlang.\n\n🎁 Har bir ishtirokchi kimga sovgʻa berishini shaxsiy xabarda bilib oladi.\n🎲 Takrorlarsiz tasodifiy taqsimot.\n👥 Bir nechta mustaqil guruhlar.\n🤫 Natijalar toʻliq maxfiy.\n\nSantify — sovgʻa qiling, sirni saqlang! 🎄\n\n👤 Yaratuvchi: @fedex_azim'
+DESC_BOTH = '🎅 Santify — Тайный Санта без хлопот: создавай группы, добавляй участников из Excel или списка и запускай честную жеребьёвку. Каждый узнаёт в личке, кому дарить подарок. 🤫 Всё конфиденциально.\n\n🇺🇿 Santify — Maxfiy Santa oson: guruh yarating, ishtirokchilarni Excel yoki roʻyxatdan qoʻshing va adolatli qurʼa tashlang. Har kim kimga sovgʻa berishini shaxsiy xabarda biladi. 🤫 Hammasi maxfiy.\n\n🎄 Дари подарки, сохраняй интригу!\n👤 Создатель / Yaratuvchi: @fedex_azim'
 SHORT_RU = '🎅 Santify — бот для Тайного Санты: группы, участники и случайная жеребьёвка. Создатель @fedex_azim'
 SHORT_UZ = '🎅 Santify — Maxfiy Santa uchun bot: guruhlar, ishtirokchilar, tasodifiy qurʼa. Yaratuvchi @fedex_azim'
 
@@ -867,7 +868,8 @@ async def post_init(app: Application):
             pass
     try:
         await app.bot.set_my_commands([BotCommand(c, d) for c, d in [("start", "Главное меню"), ("new", "Создать игру"), ("games", "Мои игры"), ("help", "Как это работает")]])
-        for lc, d, sd in ((None, DESC_RU, SHORT_RU), ("ru", DESC_RU, SHORT_RU), ("uz", DESC_UZ, SHORT_UZ)):
+        # одно описание сразу на двух языках — его видят все, на каком бы языке ни был Telegram
+        for lc, d, sd in ((None, DESC_BOTH, SHORT_RU), ("ru", DESC_BOTH, SHORT_RU), ("uz", DESC_BOTH, SHORT_UZ)):
             await app.bot.set_my_description(d, language_code=lc)
             await app.bot.set_my_short_description(sd, language_code=lc)
     except Exception:
