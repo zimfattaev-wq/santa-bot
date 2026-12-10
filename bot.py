@@ -336,6 +336,49 @@ def parse_rows(rows):
     return names
 
 
+META = re.compile(r"^\s*(название|игра|группа|title|nomi|oʻyin|o'yin|guruh|бюджет|byudjet|budget|дата|sana|date)\s*[:：]\s*(.+)$", re.I)
+META_KEY = {"название": "title", "игра": "title", "группа": "title", "title": "title", "nomi": "title", "oʻyin": "title", "o'yin": "title",
+            "guruh": "title", "бюджет": "budget", "byudjet": "budget", "budget": "budget", "дата": "date", "sana": "date", "date": "date"}
+
+
+def split_meta(rows):
+    """Строки вида «Бюджет: 100 000 сум», «Дата: 24 декабря», «Название: …» в файле — это настройки игры, а не участники."""
+    meta, rest = {}, []
+    for r in rows:
+        cells = [str(c).strip() for c in r if c not in (None, "")]
+        m = META.match(cells[0]) if len(cells) == 1 else (META.match(cells[0] + ": " + cells[1]) if len(cells) == 2 and cells[0].rstrip(":").lower() in META_KEY else None)
+        if m:
+            meta[META_KEY[m.group(1).lower()]] = m.group(2).strip()[:120]
+        else:
+            rest.append(r)
+    return meta, rest
+
+
+def parse_file_meta(name, data):
+    """→ (имена, настройки) или (None, {})"""
+    name = (name or "").lower()
+    if name.endswith((".xlsx", ".xlsm")):
+        from openpyxl import load_workbook
+        wb = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+        rows = []
+        for ws in wb.worksheets:
+            rows += list(ws.iter_rows(values_only=True))
+            if rows:
+                break
+        meta, rows = split_meta(rows)
+        return parse_rows(rows), meta
+    if name.endswith((".csv", ".txt")):
+        txt = data.decode("utf-8-sig", errors="ignore")
+        lines = txt.splitlines()
+        meta, rest = split_meta([[ln] for ln in lines])
+        txt = "\n".join(r[0] for r in rest)
+        if name.endswith(".txt"):
+            return parse_text(txt), meta
+        dialect = csv.Sniffer().sniff(txt[:2000], delimiters=",;\t") if txt.strip() else csv.excel
+        return parse_rows(list(csv.reader(io.StringIO(txt), dialect))), meta
+    return None, {}
+
+
 def parse_file(name, data):
     name = (name or "").lower()
     if name.endswith((".xlsx", ".xlsm")):
@@ -587,7 +630,9 @@ async def create_game(update, ctx, names):
         g["gives"] = make_cycle(len(names))
     else:
         code = new_code()
+        meta = w.get("meta") or {}
         g = S["games"][code] = {"code": code, "owner": str(uid), "title": w.get("title") or "Тайный Санта",
+                                "budget": meta.get("budget", ""), "date": meta.get("date", ""),
                                 "created": int(time.time()), "people": [{"name": n, "uid": None, "wish": "", "drawn": False} for n in names],
                                 "gives": make_cycle(len(names))}
     save()
@@ -1075,12 +1120,16 @@ async def on_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     f = await ctx.bot.get_file(doc.file_id)
     data = bytes(await f.download_as_bytearray())
     try:
-        names = parse_file(doc.file_name, data)
+        names, meta = parse_file_meta(doc.file_name, data)
     except Exception:
         log.exception("parse file")
-        names = None
+        names, meta = None, {}
     if names is None:
         return await update.message.reply_text(tr(uid, "ask_list"), parse_mode=ParseMode.HTML, reply_markup=cancel_kb(uid))
+    w = ctx.user_data.setdefault("wait", {"k": "list"})
+    if meta.get("title") and not w.get("code") and w.get("title") in (None, "Тайный Санта"):
+        w["title"] = meta["title"]
+    w["meta"] = meta
     await create_game(update, ctx, names)
 
 

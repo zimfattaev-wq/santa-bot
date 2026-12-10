@@ -111,14 +111,14 @@ async def handle(path, body, user):
     if path == "/api/parse":
         try:
             data = base64.b64decode(body.get("b64") or "")
-            names = C.parse_file(body.get("name") or "", data)
+            names, meta = C.parse_file_meta(body.get("name") or "", data)
         except Exception:
             log.exception("parse")
-            names = None
+            names, meta = None, {}
         if names is None:
             return {"ok": False, "error": "format"}
         names, _ = C.dedup(names)
-        return {"ok": True, "names": names}
+        return {"ok": True, "names": names, "meta": meta}
 
     if path == "/api/admin":
         if not C.is_admin(uid):

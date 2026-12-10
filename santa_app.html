@@ -278,7 +278,12 @@ function createView() {
     const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(f); });
     const r = await api("/api/parse", {name: f.name, b64});
     if (!r.ok) { toast(l.parseErr); hap("bad"); return; }
-    $("#cL").value = r.names.map((n, i) => `${i + 1}. ${n}`).join("\n"); upd(); toast(l.fromFile(r.names.length)); hap("ok");
+    $("#cL").value = r.names.map((n, i) => `${i + 1}. ${n}`).join("\n");
+    const m = r.meta || {};
+    if (m.title && !$("#cT").value) $("#cT").value = m.title;
+    if (m.budget && !$("#cB").value) $("#cB").value = m.budget;
+    if (m.date && !$("#cD").value) $("#cD").value = m.date;
+    upd(); toast(l.fromFile(r.names.length)); hap("ok");
   };
   $("#cGo").onclick = async () => {
     const n = countNames($("#cL").value);
