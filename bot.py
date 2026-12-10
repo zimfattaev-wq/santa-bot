@@ -42,10 +42,16 @@ e = lambda s: html.escape(str(s or ""))
 PAGE = 24          # имён на странице выбора
 MIN_PEOPLE = 3
 
+# ================== ОПИСАНИЕ БОТА (профиль) ==================
+DESC_RU = '🎅 Santify — твой помощник в организации Тайного Санты!\n\nСоздавай группы, добавляй участников через Excel или обычный список и запускай автоматическую жеребьёвку.\n\n🎁 Каждый участник узнаёт в личных сообщениях, кому он должен подарить подарок.\n🎲 Случайное распределение без повторений.\n👥 Несколько независимых групп.\n🤫 Полная конфиденциальность результатов.\n\nSantify — дари подарки, сохраняй интригу! 🎄\n\n👤 Создатель: @fedex_azim'
+DESC_UZ = '🎅 Santify — Maxfiy Santa oʻyinini tashkil qilishda yordamchingiz!\n\nGuruhlar yarating, ishtirokchilarni Excel yoki oddiy roʻyxat orqali qoʻshing va avtomatik qurʼa tashlang.\n\n🎁 Har bir ishtirokchi kimga sovgʻa berishini shaxsiy xabarda bilib oladi.\n🎲 Takrorlarsiz tasodifiy taqsimot.\n👥 Bir nechta mustaqil guruhlar.\n🤫 Natijalar toʻliq maxfiy.\n\nSantify — sovgʻa qiling, sirni saqlang! 🎄\n\n👤 Yaratuvchi: @fedex_azim'
+SHORT_RU = '🎅 Santify — бот для Тайного Санты: группы, участники и случайная жеребьёвка. Создатель @fedex_azim'
+SHORT_UZ = '🎅 Santify — Maxfiy Santa uchun bot: guruhlar, ishtirokchilar, tasodifiy qurʼa. Yaratuvchi @fedex_azim'
+
 # ================== ТЕКСТЫ (ru / uz) ==================
 T = {
  "ru": {
-  "hello": "🎅 <b>Тайный Санта</b>\n\nСоздайте игру, пришлите список участников — и бот сам честно распределит, кто кому дарит. "
+  "hello": "🎅 <b>Santify</b> — Тайный Санта\n\nСоздайте игру, пришлите список участников — и бот сам честно распределит, кто кому дарит. "
            "Каждый участник по ссылке находит себя в списке и нажимает «🎲 Узнать, кому дарю».",
   "new": "🎄 Создать игру", "games": "📋 Мои игры", "help": "❓ Как это работает",
   "help_t": "❓ <b>Как это работает</b>\n\n1️⃣ Нажмите «🎄 Создать игру», напишите название (например, группа ММТ-403).\n"
@@ -54,7 +60,7 @@ T = {
             "3️⃣ Бот перемешает участников по кругу: каждый дарит одному, себе выпасть нельзя.\n"
             "4️⃣ Отправьте ссылку игры в чат группы. Каждый нажимает «Старт», выбирает себя и узнаёт, кому дарит.\n\n"
             "🎁 Можно написать пожелания — их увидит только ваш Санта.\n💌 Можно анонимно написать своему получателю, а он — ответить Санте.\n"
-            "🗂 Групп может быть сколько угодно — для каждой отдельная игра и ссылка.",
+            "🗂 Групп может быть сколько угодно — для каждой отдельная игра и ссылка.\n\n👤 Создатель: @fedex_azim",
   "ask_title": "✏️ Как назовём игру? Например: <i>Тайный Санта ММТ-403/26</i>",
   "ask_list": "👥 Пришлите список участников.\n\n• <b>Текстом</b> — по одному в строке, можно с номерами:\n<code>1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина</code>\n"
               "• <b>Файлом</b> Excel (.xlsx) или CSV — бот найдёт столбец с именами.\n\nМинимум — 3 человека.",
@@ -118,14 +124,14 @@ T = {
   "b_app": "🎄 Открыть мини-приложение", "b_app_game": "🎄 Открыть в мини-приложении",
  },
  "uz": {
-  "hello": "🎅 <b>Yashirin Santa</b>\n\nOʻyin yarating, ishtirokchilar roʻyxatini yuboring — bot kim kimga sovgʻa berishini adolatli taqsimlaydi. "
+  "hello": "🎅 <b>Santify</b> — Maxfiy Santa\n\nOʻyin yarating, ishtirokchilar roʻyxatini yuboring — bot kim kimga sovgʻa berishini adolatli taqsimlaydi. "
            "Har bir ishtirokchi havola orqali oʻzini roʻyxatdan topadi va «🎲 Kimga sovgʻa beraman?» tugmasini bosadi.",
   "new": "🎄 Oʻyin yaratish", "games": "📋 Oʻyinlarim", "help": "❓ Qanday ishlaydi",
   "help_t": "❓ <b>Qanday ishlaydi</b>\n\n1️⃣ «🎄 Oʻyin yaratish»ni bosing, nom yozing (masalan, MMT-403 guruhi).\n"
             "2️⃣ Ishtirokchilar roʻyxatini yuboring: matn — har biri yangi qatorda («1. Ivanov» boʻlishi mumkin) yoki Excel / CSV fayl.\n"
             "3️⃣ Bot hammani aralashtiradi: har kim bittaga sovgʻa beradi, oʻzi oʻziga tushmaydi.\n"
             "4️⃣ Havolani guruh chatiga yuboring. Har kim «Start»ni bosib, oʻzini tanlaydi va kimga sovgʻa berishini biladi.\n\n"
-            "🎁 Istaklaringizni yozing — ularni faqat Santangiz koʻradi.\n💌 Oluvchingizga anonim yozishingiz mumkin, u esa Santaga javob beradi.",
+            "🎁 Istaklaringizni yozing — ularni faqat Santangiz koʻradi.\n💌 Oluvchingizga anonim yozishingiz mumkin, u esa Santaga javob beradi.\n\n👤 Yaratuvchi: @fedex_azim",
   "ask_title": "✏️ Oʻyin nomi? Masalan: <i>Yashirin Santa MMT-403/26</i>",
   "ask_list": "👥 Ishtirokchilar roʻyxatini yuboring.\n\n• <b>Matn</b> — har biri yangi qatorda:\n<code>1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina</code>\n"
               "• <b>Fayl</b> Excel (.xlsx) yoki CSV.\n\nKamida 3 kishi.",
@@ -848,7 +854,7 @@ async def post_init(app: Application):
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
     if WEBAPP:
         try:
-            await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="🎅 Санта", web_app=WebAppInfo(url=WEBAPP + "/")))
+            await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="🎅 Santify", web_app=WebAppInfo(url=WEBAPP + "/")))
         except Exception:
             log.exception("menu button")
     else:
@@ -861,12 +867,9 @@ async def post_init(app: Application):
             pass
     try:
         await app.bot.set_my_commands([BotCommand(c, d) for c, d in [("start", "Главное меню"), ("new", "Создать игру"), ("games", "Мои игры"), ("help", "Как это работает")]])
-        await app.bot.set_my_short_description("🎅 Тайный Санта: список участников → честная жеребьёвка → каждый узнаёт, кому дарит")
-        await app.bot.set_my_description("🎅 Тайный Санта для группы, класса или офиса.\n\n"
-                                         "1) Создайте игру и пришлите список — текстом или Excel.\n"
-                                         "2) Бот честно распределит, кто кому дарит.\n"
-                                         "3) Каждый по ссылке находит себя и узнаёт своего получателя.\n\n"
-                                         "🎁 Пожелания · 💌 анонимные сообщения получателю")
+        for lc, d, sd in ((None, DESC_RU, SHORT_RU), ("ru", DESC_RU, SHORT_RU), ("uz", DESC_UZ, SHORT_UZ)):
+            await app.bot.set_my_description(d, language_code=lc)
+            await app.bot.set_my_short_description(sd, language_code=lc)
     except Exception:
         log.info("profile not set")
 

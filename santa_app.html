@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Тайный Санта</title>
+<title>Santify</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -125,10 +125,11 @@ label{display:block;font-size:13px;font-weight:600;color:var(--hint);margin:12px
   <div class="garland" id="garland"></div>
   <header>
     <span class="logo">🎅</span>
-    <h1 id="htitle">Тайный Санта<small id="hsub"></small></h1>
+    <h1 id="htitle">Santify<small id="hsub"></small></h1>
     <div class="lang"><button data-l="ru">RU</button><button data-l="uz">UZ</button></div>
   </header>
   <main id="app"><div class="spin"><i></i></div></main>
+  <div style="text-align:center;color:#9fb0e0;font-size:12px;margin-top:6px">🎅 Santify · <a href="https://t.me/fedex_azim" onclick="try{Telegram.WebApp.openTelegramLink('https://t.me/fedex_azim');return false}catch(e){}" style="color:#cfd9ff">@fedex_azim</a></div>
 </div>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
@@ -139,7 +140,7 @@ const hap = (t = "light") => { try { t === "ok" ? tg.HapticFeedback.notification
 const S = {lang: "ru", me: null, view: "home", code: null, game: null, tab: "game"};
 
 const TX = {
- ru: {sub: "новогодняя жеребьёвка", create: "🎄 Создать игру", own: "Мои игры", joined: "Я участвую", none: "Пока игр нет — создайте первую!",
+ ru: {sub: "Тайный Санта · жеребьёвка", create: "🎄 Создать игру", own: "Мои игры", joined: "Я участвую", none: "Пока игр нет — создайте первую!",
   heroT: "Подарки без суеты 🎁", heroP: "Вставьте список группы — бот честно распределит, кто кому дарит. Каждый узнает только своего получателя.",
   title: "Название", titlePh: "Тайный Санта ММТ-403/26", budget: "Бюджет", budgetPh: "до 100 000 сум", date: "Дата обмена", datePh: "27 декабря",
   list: "Участники — по одному в строке", listPh: "1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина", file: "📎 Загрузить Excel / CSV", count: n => `Участников: ${n}`,
@@ -158,7 +159,7 @@ const TX = {
   del: "🗑 Удалить игру", delQ: "Удалить игру? Это нельзя отменить.", deleted: "Игра удалена", join: "🙋 Я тоже участвую", noGame: "Игра не найдена — возможно, её удалили.",
   err: "Ошибка, попробуйте ещё раз", authErr: "Откройте мини-приложение из Telegram", pairs: "Все пары", st: ["▫️ ещё не зашёл", "✅ нашёл себя", "🎲 узнал"],
   budgetL: "💰", dateL: "📅", players: "участников", parseErr: "Не получилось прочитать файл — пришлите .xlsx или .csv", fromFile: n => `Из файла: ${n} имён`},
- uz: {sub: "yangi yil qur'asi", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", none: "Hali oʻyin yoʻq — birinchisini yarating!",
+ uz: {sub: "Maxfiy Santa · qurʼa", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", none: "Hali oʻyin yoʻq — birinchisini yarating!",
   heroT: "Sovgʻalar tartibda 🎁", heroP: "Guruh roʻyxatini qoʻying — bot kim kimga berishini adolatli taqsimlaydi. Har kim faqat oʻz oluvchisini biladi.",
   title: "Nomi", titlePh: "Yashirin Santa MMT-403/26", budget: "Byudjet", budgetPh: "100 000 soʻmgacha", date: "Almashish sanasi", datePh: "27-dekabr",
   list: "Ishtirokchilar — har biri yangi qatorda", listPh: "1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina", file: "📎 Excel / CSV yuklash", count: n => `Ishtirokchilar: ${n}`,
@@ -457,7 +458,7 @@ function confetti() {
 }
 function drawLang() {
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === S.lang));
-  $("#htitle").firstChild.textContent = S.lang === "uz" ? "Yashirin Santa" : "Тайный Санта";
+  $("#htitle").firstChild.textContent = "Santify";
   $("#hsub").textContent = L().sub;
 }
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
