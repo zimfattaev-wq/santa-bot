@@ -1221,10 +1221,47 @@ async def mig_date18(app):
             log.exception("date18 notify")
 
 
+async def mig_add_daler(app):
+    """Разовая правка MMT-403/26: вернуть Konishev Daler. Встраивается в круг рядом с одним участником —
+    остальные пары не меняются (предпочтительно рядом с тем, кто ещё не узнал пару)."""
+    done = S.setdefault("mig", {})
+    if done.get("add_daler_v1"):
+        return
+    msgs = []
+    for code, g in S["games"].items():
+        ps = g.get("people") or []
+        if not any("miralili" in p["name"].lower() for p in ps) or any("konishev" in p["name"].lower() for p in ps):
+            continue
+        gv = g.get("gives") or []
+        if len(gv) != len(ps):
+            continue
+        free = [k for k, p in enumerate(ps) if not p.get("drawn")] or list(range(len(ps)))
+        k = random.SystemRandom().choice(free)
+        ps.append({"name": "Konishev Daler G'ulomovich", "uid": None, "wish": "", "drawn": False})
+        j = len(ps) - 1
+        gv.append(gv[k])          # Далер дарит тому, кому дарил k
+        gv[k] = j                 # k теперь дарит Далеру
+        g["gives"] = gv
+        if ps[k].get("drawn") and ps[k].get("uid"):
+            ps[k]["drawn"] = False
+            msgs.append((ps[k]["uid"], tr(ps[k]["uid"], "shuffled_note", t=e(g["title"])),
+                         KB([[B(tr(ps[k]["uid"], "b_draw"), callback_data=f"dr:{code}")]])))
+        msgs.append((g["owner"], f"➕ «{e(g['title'])}»: Konishev Daler снова в игре ({len(ps)} участников). Остальные пары не изменились.", None))
+        log.info("add_daler: game %s, fair=%s", code, fairness(g))
+    done["add_daler_v1"] = 1
+    save()
+    for u, t, kb in msgs:
+        try:
+            await app.bot.send_message(int(u), t, parse_mode=ParseMode.HTML, reply_markup=kb)
+        except Exception:
+            log.exception("add_daler notify")
+
+
 async def post_init(app: Application):
     await mig_swap_daler(app)
     await mig_drop_islombek(app)
     await mig_date18(app)
+    await mig_add_daler(app)
     import web
     from types import SimpleNamespace
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
