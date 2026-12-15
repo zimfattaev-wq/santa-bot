@@ -1199,9 +1199,32 @@ async def mig_drop_islombek(app):
             log.exception("drop_islombek notify")
 
 
+async def mig_date18(app):
+    """Разовая правка MMT-403/26: встреча 18 декабря."""
+    done = S.setdefault("mig", {})
+    if done.get("date18_v1"):
+        return
+    msgs = []
+    for code, g in S["games"].items():
+        if not any("miralili" in p["name"].lower() for p in g.get("people") or []):
+            continue
+        g["date"] = "18 декабря"
+        for u in {p["uid"] for p in g["people"] if p.get("uid")} | {g["owner"]}:
+            msgs.append((u, f"📅 «{e(g['title'])}»: дарим подарки <b>18 декабря</b>.\n📅 «{e(g['title'])}»: sovgʻalar <b>18-dekabr</b> kuni topshiriladi."))
+        log.info("date18: game %s", code)
+    done["date18_v1"] = 1
+    save()
+    for u, t in msgs:
+        try:
+            await app.bot.send_message(int(u), t, parse_mode=ParseMode.HTML)
+        except Exception:
+            log.exception("date18 notify")
+
+
 async def post_init(app: Application):
     await mig_swap_daler(app)
     await mig_drop_islombek(app)
+    await mig_date18(app)
     import web
     from types import SimpleNamespace
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
