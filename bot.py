@@ -467,6 +467,27 @@ def match_people(g, text):
     return near
 
 
+def invites(uid):
+    """Игры, где человек ещё не нашёл себя, но в списке есть свободное имя, похожее на его Telegram-имя или @юзернейм
+    (например, @h_murodjonov → Murodjonov). Нужна, когда мини-приложение открыли не по ссылке игры."""
+    rec = S["users"].get(str(uid), {})
+    toks = [skel(x) for x in re.split(r"[\s_.\-0-9]+", f"{rec.get('name', '')} {rec.get('un', '')}") if len(skel(x)) >= 4]
+    out = []
+    if not toks:
+        return out
+    for g in S["games"].values():
+        if idx_of(g, uid) is not None:
+            continue
+        for p in g["people"]:
+            if p.get("uid"):
+                continue
+            nm = [skel(x) for x in p["name"].split()[:2] if len(skel(x)) >= 4]      # фамилия или имя
+            if any(tok_sim(a, t) >= 0.9 for a in nm for t in toks):
+                out.append(g)
+                break
+    return sorted(out, key=lambda g: -g["created"])[:5]
+
+
 def make_cycle(n):
     """Один большой круг: i дарит p[i]. Себе не выпадает, каждый получает ровно один подарок."""
     order = list(range(n))
@@ -813,6 +834,10 @@ async def cmd_start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         return
     ctx.user_data.pop("wait", None)
     await update.message.reply_text(tr(uid, "hello"), parse_mode=ParseMode.HTML, reply_markup=main_kb(uid))
+    inv = invites(uid)
+    if inv:
+        await update.message.reply_text("🎅 Возможно, вас ждут здесь / Sizni bu yerda kutishmoqda:",
+                                        reply_markup=KB([[B(f"🎁 {g['title']}", callback_data=f"op:{g['code']}")] for g in inv]))
 
 
 async def cmd_new(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -828,6 +853,10 @@ async def cmd_games(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     mine = sorted([g for g in S["games"].values() if g["owner"] == str(uid)], key=lambda g: -g["created"])
     joined = [g for g in S["games"].values() if g["owner"] != str(uid) and idx_of(g, uid) is not None]
     if not mine and not joined:
+        inv = invites(uid)
+        if inv:
+            return await reply(update, "🎅 Возможно, вас ждут здесь / Sizni bu yerda kutishmoqda:",
+                               KB([[B(f"🎁 {g['title']}", callback_data=f"op:{g['code']}")] for g in inv]))
         await reply(update, tr(uid, "no_games"), main_kb(uid))
         return
     rows = []

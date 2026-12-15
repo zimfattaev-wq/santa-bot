@@ -100,7 +100,8 @@ async def handle(path, body, user):
                 "admin": C.is_admin(uid),
                 "own": [dict(zip(("code", "title", "n", "j", "d"), (x["code"], x["title"], *C.counts(x)))) for x in own[:50]],
                 "joined": [{"code": x["code"], "title": x["title"],
-                            "drawn": bool(x["people"][C.idx_of(x, uid)].get("drawn"))} for x in joined[:50]]}
+                            "drawn": bool(x["people"][C.idx_of(x, uid)].get("drawn"))} for x in joined[:50]],
+                "invites": [{"code": x["code"], "title": x["title"]} for x in C.invites(uid)]}
 
     if path == "/api/lang":
         S["users"][uid]["lang"] = "uz" if body.get("lang") == "uz" else "ru"

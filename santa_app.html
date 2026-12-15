@@ -140,7 +140,7 @@ const hap = (t = "light") => { try { t === "ok" ? tg.HapticFeedback.notification
 const S = {lang: "ru", me: null, view: "home", code: null, game: null, tab: "game"};
 
 const TX = {
- ru: {sub: "Тайный Санта · жеребьёвка", create: "🎄 Создать игру", own: "Мои игры", joined: "Я участвую", none: "Пока игр нет — создайте первую!",
+ ru: {sub: "Тайный Санта · жеребьёвка", create: "🎄 Создать игру", own: "Мои игры", joined: "Я участвую", invT: "Возможно, вас ждут здесь", codeT: "Есть ссылка или код игры?", codeP: "Вставьте ссылку или код", codeGo: "Открыть", codeBad: "Игра не найдена", none: "Пока игр нет — создайте первую!",
   heroT: "Подарки без суеты 🎁", heroP: "Вставьте список группы — бот честно распределит, кто кому дарит. Каждый узнает только своего получателя.",
   title: "Название", titlePh: "Тайный Санта ММТ-403/26", budget: "Бюджет", budgetPh: "до 100 000 сум", date: "Дата обмена", datePh: "27 декабря",
   list: "Участники — по одному в строке", listPh: "1. Иванов Иван\n2. Петрова Анна\n3. Ким Алина", file: "📎 Загрузить Excel / CSV", count: n => `Участников: ${n}`,
@@ -165,7 +165,7 @@ const TX = {
   admShuffleQ: "Перемешать заново? Кто уже узнал получателя — узнает заново. Участники и организатор получат уведомление.",
   admResetQ: "Обнулить игру полностью? Все отвяжутся от имён, жеребьёвка начнётся с нуля. Участники и организатор получат уведомление.",
   budgetL: "💰", dateL: "📅", players: "участников", parseErr: "Не получилось прочитать файл — пришлите .xlsx или .csv", fromFile: n => `Из файла: ${n} имён`},
- uz: {sub: "Maxfiy Santa · qurʼa", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", none: "Hali oʻyin yoʻq — birinchisini yarating!",
+ uz: {sub: "Maxfiy Santa · qurʼa", create: "🎄 Oʻyin yaratish", own: "Oʻyinlarim", joined: "Qatnashyapman", invT: "Sizni bu yerda kutishmoqda", codeT: "Oʻyin havolasi yoki kodi bormi?", codeP: "Havola yoki kodni qoʻying", codeGo: "Ochish", codeBad: "Oʻyin topilmadi", none: "Hali oʻyin yoʻq — birinchisini yarating!",
   heroT: "Sovgʻalar tartibda 🎁", heroP: "Guruh roʻyxatini qoʻying — bot kim kimga berishini adolatli taqsimlaydi. Har kim faqat oʻz oluvchisini biladi.",
   title: "Nomi", titlePh: "Yashirin Santa MMT-403/26", budget: "Byudjet", budgetPh: "100 000 soʻmgacha", date: "Almashish sanasi", datePh: "27-dekabr",
   list: "Ishtirokchilar — har biri yangi qatorda", listPh: "1. Ivanov Ivan\n2. Petrova Anna\n3. Kim Alina", file: "📎 Excel / CSV yuklash", count: n => `Ishtirokchilar: ${n}`,
@@ -246,10 +246,20 @@ async function home() {
   const l = L();
   const own = r.own.map(g => `<button class="item" data-o="${g.code}"><span class="ic">🎄</span><span><b>${esc(g.title)}</b><small>${g.n} ${l.players} · ✅ ${g.j} · 🎲 ${g.d}</small></span><span class="go">›</span></button>`).join("");
   const jn = r.joined.map(g => `<button class="item" data-o="${g.code}"><span class="ic">${g.drawn ? "🎁" : "❔"}</span><span><b>${esc(g.title)}</b><small>${g.drawn ? "🎲" : l.tapGift}</small></span><span class="go">›</span></button>`).join("");
+  const iv = (r.invites || []).map(g => `<button class="item" data-o="${g.code}"><span class="ic">🎅</span><span><b>${esc(g.title)}</b><small>${l.tapGift}</small></span><span class="go">›</span></button>`).join("");
   html(`<div class="card hero"><h2>${l.heroT}</h2><p>${l.heroP}</p><button class="btn gold" id="mk">${l.create}</button></div>
     ${r.admin ? `<button class="btn ghost" id="adm" style="margin:0 0 12px;background:rgba(255,255,255,.14);color:#fff">👑 ${l.admin}</button>` : ""}
+    ${iv ? `<div class="card"><h2>🎅 ${l.invT}</h2>${iv}</div>` : ""}
     ${jn ? `<div class="card"><h2>🎁 ${l.joined}</h2>${jn}</div>` : ""}
-    <div class="card"><h2>🎄 ${l.own}</h2>${own || `<p class="muted">${l.none}</p>`}</div>`);
+    <div class="card"><h2>🎄 ${l.own}</h2>${own || `<p class="muted">${l.none}</p>`}</div>
+    <div class="card"><h2>🔗 ${l.codeT}</h2><div style="display:flex;gap:8px"><input id="cin" placeholder="${l.codeP}" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #d8dbe6;font:inherit">
+      <button class="btn" id="cgo" style="width:auto;padding:0 16px;margin:0">${l.codeGo}</button></div><p class="muted" id="cerr" style="display:none;margin-top:8px">${l.codeBad}</p></div>`);
+  $("#cgo").onclick = async () => {
+    hap(); const v = ($("#cin").value || "").trim(); const m = v.match(/g_([A-Za-z0-9]+)/) || v.match(/^([A-Za-z0-9]{3,12})$/);
+    if (!m) { $("#cerr").style.display = "block"; return; }
+    const t = await api("/api/game", {code: m[1].toUpperCase()});
+    if (t && t.ok) openGame(m[1].toUpperCase()); else $("#cerr").style.display = "block";
+  };
   $("#mk").onclick = () => { hap(); createView(); };
   if ($("#adm")) $("#adm").onclick = () => { hap(); adminList(); };
   document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { hap(); openGame(b.dataset.o); });
