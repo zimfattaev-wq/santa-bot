@@ -1167,8 +1167,41 @@ async def mig_swap_daler(app):
             log.exception("swap_daler notify")
 
 
+async def mig_drop_islombek(app):
+    """Разовая правка MMT-403/26: убрать Yusupov Islombek и перемешать всех заново (привязки к именам сохраняются)."""
+    done = S.setdefault("mig", {})
+    if done.get("drop_islombek_v1"):
+        return
+    msgs = []
+    for code, g in S["games"].items():
+        ps = g.get("people") or []
+        i = next((k for k, p in enumerate(ps) if "yusupov" in p["name"].lower() and "islombek" in p["name"].lower()), None)
+        if i is None:
+            continue
+        gone = ps.pop(i)
+        if gone.get("uid"):
+            msgs.append((gone["uid"], f"ℹ️ «{g['title']}»: вы больше не участвуете в этой игре.\nℹ️ «{g['title']}»: siz bu oʻyinda endi ishtirok etmaysiz.", None))
+        drawn = [p["uid"] for p in ps if p.get("uid") and p.get("drawn")]
+        g["gives"] = make_cycle(len(ps))
+        for p in ps:
+            p["drawn"] = False
+        g["reset_at"] = int(time.time())
+        for u in drawn:
+            msgs.append((u, tr(u, "shuffled_note", t=e(g["title"])), KB([[B(tr(u, "b_draw"), callback_data=f"dr:{code}")]])))
+        msgs.append((g["owner"], f"🔀 «{e(g['title'])}»: {e(gone['name'])} убран, пары перемешаны заново ({len(ps)} участников). Все снова жмут «🎲 Узнать, кому дарю».", None))
+        log.info("drop_islombek: game %s, %s left, fair=%s", code, len(ps), fairness(g))
+    done["drop_islombek_v1"] = 1
+    save()
+    for u, t, kb in msgs:
+        try:
+            await app.bot.send_message(int(u), t, parse_mode=ParseMode.HTML, reply_markup=kb)
+        except Exception:
+            log.exception("drop_islombek notify")
+
+
 async def post_init(app: Application):
     await mig_swap_daler(app)
+    await mig_drop_islombek(app)
     import web
     from types import SimpleNamespace
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
