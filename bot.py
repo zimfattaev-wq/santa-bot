@@ -1133,7 +1133,42 @@ async def on_file(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await create_game(update, ctx, names)
 
 
+async def mig_swap_daler(app):
+    """Разовая правка MMT-403/26: Konishev Daler выбывает, на его место — Miralili Gunel."""
+    done = S.setdefault("mig", {})
+    if done.get("swap_daler_v1"):
+        return
+    msgs = []
+    for code, g in S["games"].items():
+        ps = g.get("people") or []
+        low = [p["name"].lower() for p in ps]
+        if any("miralili" in n for n in low):
+            continue
+        i = next((k for k, n in enumerate(low) if "konishev" in n and "daler" in n), None)
+        if i is None:
+            continue
+        old = ps[i]
+        new = "Miralili Gunel Vugar qizi" if len(old["name"].split()) > 2 else "Miralili Gunel"
+        if old.get("uid"):
+            msgs.append((old["uid"], f"ℹ️ «{g['title']}»: вы больше не участвуете в этой игре.\nℹ️ «{g['title']}»: siz bu oʻyinda endi ishtirok etmaysiz."))
+        ps[i] = {"name": new, "uid": None, "wish": "", "drawn": False}
+        gv = g.get("gives") or []
+        santa = next((k for k, t in enumerate(gv) if t == i), None)
+        if santa is not None and ps[santa].get("drawn") and ps[santa].get("uid"):
+            msgs.append((ps[santa]["uid"], f"🎁 «{g['title']}»: список изменился — теперь вы дарите подарок: <b>{new}</b>.\n🎁 «{g['title']}»: roʻyxat oʻzgardi — endi siz sovgʻa berasiz: <b>{new}</b>."))
+        msgs.append((g["owner"], f"✏️ «{g['title']}»: Konishev Daler убран, добавлен(а) {new}. Пары остальных не изменились."))
+        log.info("swap_daler: game %s slot %s -> %s", code, i, new)
+    done["swap_daler_v1"] = 1
+    save()
+    for u, t in msgs:
+        try:
+            await app.bot.send_message(int(u), t, parse_mode=ParseMode.HTML)
+        except Exception:
+            log.exception("swap_daler notify")
+
+
 async def post_init(app: Application):
+    await mig_swap_daler(app)
     import web
     from types import SimpleNamespace
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))
