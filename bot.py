@@ -477,6 +477,56 @@ def make_cycle(n):
     return gives
 
 
+def apply_fix(g):
+    """Закреплённые пары g["fix"] = [[кто, кому], …] (по именам). Перестраивает круг минимально:
+    цепочка закреплённых вставляется в общий круг, остальные идут в прежнем порядке. Возвращает изменённые индексы."""
+    fix = g.get("fix") or []
+    ps, gv = g["people"], list(g.get("gives") or [])
+    n = len(ps)
+    if not fix or len(gv) != n or n < 3:
+        return set()
+    idx = {p["name"].lower(): k for k, p in enumerate(ps)}
+    want = {}
+    for a, b in fix:
+        ia, ib = idx.get(a.lower()), idx.get(b.lower())
+        if ia is not None and ib is not None and ia != ib:
+            want[ia] = ib
+    if not want or all(gv[a] == b for a, b in want.items()):
+        return set()
+    # цепочки из закреплённых пар
+    heads = [a for a in want if a not in want.values()]
+    chains, seen = [], set()
+    for h in heads:
+        c = [h]
+        while c[-1] in want and want[c[-1]] not in seen and want[c[-1]] != h:
+            c.append(want[c[-1]])
+        seen.update(c)
+        chains.append(c)
+    if len(seen) < len(set(want) | set(want.values())):   # закреплённые замкнулись в круг — не применяем
+        return set()
+    # прежний порядок круга без участников цепочек
+    order, x = [], 0
+    for _ in range(n):
+        order.append(x)
+        x = gv[x]
+    rest = [k for k in order if k not in seen]
+    for c in chains:                       # цепочку ставим туда, где стоял её первый «дарящий»
+        pos = 0
+        x = c[0]
+        for _ in range(n):                 # ищем ближайшего предшественника в старом круге, оставшегося в rest
+            x = next(k for k in range(n) if gv[k] == x)
+            if x in rest:
+                pos = rest.index(x) + 1
+                break
+        rest[pos:pos] = c
+    new = [0] * n
+    for k in range(n):
+        new[rest[k]] = rest[(k + 1) % n]
+    changed = {k for k in range(n) if new[k] != gv[k]}
+    g["gives"] = new
+    return changed
+
+
 def new_code():
     while True:
         c = "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
@@ -526,6 +576,7 @@ def admin_reset(g, full):
     """Перезапуск игры админом: новое перемешивание; full — ещё и все отвязываются от имён."""
     affected = {p["uid"] for p in g["people"] if p.get("uid") and (full or p.get("drawn"))}
     g["gives"] = make_cycle(len(g["people"]))
+    apply_fix(g)
     for p in g["people"]:
         p["drawn"] = False
         if full:
@@ -628,6 +679,7 @@ async def create_game(update, ctx, names):
         g["people"] = [{"name": n, "uid": (old.get(n.lower()) or {}).get("uid"), "wish": (old.get(n.lower()) or {}).get("wish", ""),
                         "drawn": False} for n in names]
         g["gives"] = make_cycle(len(names))
+        apply_fix(g)
     else:
         code = new_code()
         meta = w.get("meta") or {}
@@ -1002,6 +1054,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if act == "shy":
         drawn_uids = [p["uid"] for p in g["people"] if p.get("drawn") and p.get("uid")]
         g["gives"] = make_cycle(len(g["people"]))
+        apply_fix(g)
         for p in g["people"]:
             p["drawn"] = False
         save()
@@ -1183,6 +1236,7 @@ async def mig_drop_islombek(app):
             msgs.append((gone["uid"], f"ℹ️ «{g['title']}»: вы больше не участвуете в этой игре.\nℹ️ «{g['title']}»: siz bu oʻyinda endi ishtirok etmaysiz.", None))
         drawn = [p["uid"] for p in ps if p.get("uid") and p.get("drawn")]
         g["gives"] = make_cycle(len(ps))
+        apply_fix(g)
         for p in ps:
             p["drawn"] = False
         g["reset_at"] = int(time.time())
@@ -1257,11 +1311,43 @@ async def mig_add_daler(app):
             log.exception("add_daler notify")
 
 
+async def mig_fix_fattayev(app):
+    """MMT-403/26: Fattayev Azimjon → Kazaxbayeva Guldana, Matkarimova Saxibjamal → Fattayev Azimjon."""
+    done = S.setdefault("mig", {})
+    if done.get("fix_fattayev_v1"):
+        return
+    msgs = []
+    for code, g in S["games"].items():
+        ps = g.get("people") or []
+        nm = {p["name"].lower(): p["name"] for p in ps}
+        def f(a, b):
+            return next((v for k, v in nm.items() if a in k and b in k), None)
+        fa, gu, sa = f("fattayev", "azimjon"), f("kazaxbayeva", "guldana"), f("matkarimova", "saxibjamal")
+        if not (fa and gu and sa):
+            continue
+        g["fix"] = [[fa, gu], [sa, fa]]
+        for k in apply_fix(g):
+            p = ps[k]
+            if p.get("drawn") and p.get("uid"):
+                p["drawn"] = False
+                msgs.append((p["uid"], tr(p["uid"], "shuffled_note", t=e(g["title"])),
+                             KB([[B(tr(p["uid"], "b_draw"), callback_data=f"dr:{code}")]])))
+        log.info("fix_fattayev: game %s fair=%s", code, fairness(g))
+    done["fix_fattayev_v1"] = 1
+    save()
+    for u, t, kb in msgs:
+        try:
+            await app.bot.send_message(int(u), t, parse_mode=ParseMode.HTML, reply_markup=kb)
+        except Exception:
+            log.exception("fix_fattayev notify")
+
+
 async def post_init(app: Application):
     await mig_swap_daler(app)
     await mig_drop_islombek(app)
     await mig_date18(app)
     await mig_add_daler(app)
+    await mig_fix_fattayev(app)
     import web
     from types import SimpleNamespace
     app.bot_data["web"] = await web.start(app, SimpleNamespace(**globals()))

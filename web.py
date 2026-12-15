@@ -264,6 +264,7 @@ async def handle(path, body, user):
         if op == "shuffle":
             drawn_uids = [p["uid"] for p in g["people"] if p.get("drawn") and p.get("uid")]
             g["gives"] = C.make_cycle(len(g["people"]))
+            C.apply_fix(g)
             for p in g["people"]:
                 p["drawn"] = False
             C.save()
@@ -285,6 +286,7 @@ async def handle(path, body, user):
             g["people"] = [{"name": x, "uid": (old.get(x.lower()) or {}).get("uid"), "wish": (old.get(x.lower()) or {}).get("wish", ""),
                             "drawn": False} for x in names]
             g["gives"] = C.make_cycle(len(names))
+            C.apply_fix(g)
             C.save()
             return _game_view(g, uid)
         if op == "reveal":
