@@ -879,7 +879,7 @@ async def cmd_help(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 def admin_list(uid, page=0):
     gs = sorted(S["games"].values(), key=lambda g: -g["created"])
     if not gs:
-        return tr(uid, "adm_none"), KB([[B(tr(uid, "b_back"), callback_data="my")]])
+        return tr(uid, "adm_none"), KB([[B("💬 Все сообщения", callback_data="adlg::0")], [B(tr(uid, "b_back"), callback_data="my")]])
     chunk = gs[page * 20:(page + 1) * 20]
     rows = []
     for g in chunk:
@@ -892,7 +892,76 @@ def admin_list(uid, page=0):
         nav.append(B("▸", callback_data=f"adpg:{page + 1}"))
     if nav:
         rows.append(nav)
+    rows.append([B(f"💬 Все сообщения ({len(S.get('log', []))})", callback_data="adlg::0")])
     return tr(uid, "adm", n=len(gs)), KB(rows)
+
+
+KIND = {"msg": "🎅→🎁 Санта пишет", "reply": "🎁→🎅 Ответ Санте", "wish": "📝 Пожелание", "text": "💬 Боту",
+        "find": "🔎 Ввод имени", "title": "🎄 Название игры", "list": "📋 Список", "budget": "💰 Бюджет", "date": "📅 Дата"}
+
+
+def log_msg(uid, kind, text, code=None, to=None):
+    """Журнал всех сообщений, которые пишут боту (для админа). Хранятся последние 5000."""
+    L = S.setdefault("log", [])
+    L.append({"t": int(time.time()), "u": str(uid), "k": kind, "m": str(text)[:1500], "c": code, "to": to})
+    if len(L) > 5000:
+        del L[:len(L) - 5000]
+    save()
+
+
+def who(uid, code=None):
+    u = S["users"].get(str(uid), {})
+    g = S["games"].get(code) if code else None
+    i = idx_of(g, uid) if g else None
+    nm = g["people"][i]["name"] if i is not None else (u.get("name") or str(uid))
+    return nm + (f" (@{u['un']})" if u.get("un") else "")
+
+
+def log_line(r):
+    t = time.strftime("%d.%m %H:%M", time.gmtime(r["t"] + 5 * 3600))
+    g = S["games"].get(r.get("c") or "")
+    to = f" → {r['to']}" if r.get("to") else ""
+    gt = f" · {g['title'][:20]}" if g else ""
+    return f"<i>{t}</i> {KIND.get(r['k'], r['k'])}{gt}\n<b>{e(who(r['u'], r.get('c')))}</b>{e(to)}: {e(r['m'][:300])}"
+
+
+def log_view(uid, page=0, code=None):
+    L = [r for r in S.get("log", []) if not code or r.get("c") == code][::-1]
+    chunk = L[page * 15:(page + 1) * 15]
+    head = f"💬 <b>Сообщения</b> — всего {len(L)}" + (f" · {e(S['games'][code]['title'])}" if code and code in S["games"] else "")
+    body = "\n\n".join(log_line(r) for r in chunk) or "Пока пусто."
+    txt = (head + "\n\n" + body)[:4000]
+    c = code or ""
+    nav = []
+    if page:
+        nav.append(B("◂ Новее", callback_data=f"adlg:{c}:{page - 1}"))
+    if (page + 1) * 15 < len(L):
+        nav.append(B("Старее ▸", callback_data=f"adlg:{c}:{page + 1}"))
+    rows = ([nav] if nav else []) + [[B("📥 Excel", callback_data=f"adlx:{c}"), B(tr(uid, "b_back"), callback_data=f"ad:{code}" if code else "admin")]]
+    return txt, KB(rows)
+
+
+def log_excel(code=None):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Сообщения"
+    ws.append(["Время", "Игра", "Тип", "От кого", "Кому", "Текст"])
+    for c in ws[1]:
+        c.font = Font(bold=True)
+    for r in S.get("log", []):
+        if code and r.get("c") != code:
+            continue
+        g = S["games"].get(r.get("c") or "")
+        ws.append([time.strftime("%d.%m.%Y %H:%M", time.gmtime(r["t"] + 5 * 3600)), g["title"] if g else "", KIND.get(r["k"], r["k"]),
+                   who(r["u"], r.get("c")), r.get("to") or "", r["m"]])
+    for col, w in zip("ABCDEF", (16, 24, 20, 34, 30, 80)):
+        ws.column_dimensions[col].width = w
+    bio = io.BytesIO()
+    wb.save(bio)
+    bio.seek(0)
+    return bio
 
 
 def admin_game_text(uid, g, pairs=False):
@@ -913,7 +982,7 @@ def admin_game_text(uid, g, pairs=False):
 
 
 def admin_game_kb(uid, code):
-    return KB([[B(tr(uid, "b_adm_pairs"), callback_data=f"adp:{code}")],
+    return KB([[B(tr(uid, "b_adm_pairs"), callback_data=f"adp:{code}"), B("💬 Переписка", callback_data=f"adlg:{code}:0")],
                [B(tr(uid, "b_adm_shuffle"), callback_data=f"ads:{code}"), B(tr(uid, "b_adm_reset"), callback_data=f"adr:{code}")],
                [B(tr(uid, "b_del"), callback_data=f"add:{code}"), B(tr(uid, "b_back"), callback_data="admin")]])
 
@@ -931,6 +1000,12 @@ async def admin_button(update, ctx, act, code, parts):
         return await reply(update, *admin_list(uid))
     if act == "adpg":
         return await reply(update, *admin_list(uid, int(code or 0)))
+    if act == "adlg":
+        return await reply(update, *log_view(uid, int(parts[2]) if len(parts) > 2 and parts[2] else 0, code or None))
+    if act == "adlx":
+        await ctx.bot.send_document(update.effective_chat.id, log_excel(code or None), filename="santa_messages.xlsx",
+                                    caption="💬 Все сообщения" + (f" · {S['games'][code]['title']}" if code in S["games"] else ""))
+        return
     g = S["games"].get(code)
     if not g:
         return await reply(update, *admin_list(uid))
@@ -1002,7 +1077,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         save()
         return await open_game(update, ctx, code)
     if act.startswith("adm") or act.startswith("ad"):
-        if act in ("admin", "ad", "adp", "ads", "adsy", "adr", "adry", "add", "addy", "adpg"):
+        if act in ("admin", "ad", "adp", "ads", "adsy", "adr", "adry", "add", "addy", "adpg", "adlg", "adlx"):
             if not is_admin(uid):
                 return await reply(update, tr(uid, "no_game"), main_kb(uid))
             return await admin_button(update, ctx, act, code, parts)
@@ -1128,6 +1203,8 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     w = ctx.user_data.get("wait") or {}
     k, code = w.get("k"), w.get("code")
     g = S["games"].get(code) if code else None
+    if k not in ("msg", "reply"):
+        log_msg(uid, k or "text", txt, code)
 
     if k == "title":
         ctx.user_data["wait"] = {"k": "list", "title": txt[:80]}
@@ -1176,6 +1253,7 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             return await update.message.reply_text(tr(uid, "wish_saved"), reply_markup=player_kb(uid, g, code, i))
         if k == "msg":
             r = g["people"][g["gives"][i]]
+            log_msg(uid, "msg", txt, code, r["name"])
             if not r.get("uid") or not g["people"][i].get("drawn"):
                 return await update.message.reply_text(tr(uid, "msg_wait"), reply_markup=player_kb(uid, g, code, i))
             ok = await send(ctx, r["uid"], tr(r["uid"], "msg_in", m=e(txt[:1500])),
@@ -1183,6 +1261,7 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             return await update.message.reply_text(tr(uid, "msg_sent" if ok else "msg_wait"), reply_markup=player_kb(uid, g, code, i))
         if k == "reply":
             sp = g["people"][santa_of(g, i)]
+            log_msg(uid, "reply", txt, code, sp["name"])
             if not sp.get("uid") or not sp.get("drawn"):
                 return await update.message.reply_text(tr(uid, "reply_wait"), reply_markup=player_kb(uid, g, code, i))
             ok = await send(ctx, sp["uid"], tr(sp["uid"], "reply_in", n=e(g["people"][i]["name"]), m=e(txt[:1500])),

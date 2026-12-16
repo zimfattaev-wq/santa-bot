@@ -213,6 +213,8 @@ async def handle(path, body, user):
         return _game_view(g, uid)
     if path == "/api/wish":
         text = str(body.get("text") or "").strip()[:500]
+        if text:
+            C.log_msg(uid, "wish", text, code)
         g["people"][me]["wish"] = text
         C.save()
         sp = g["people"][C.santa_of(g, me)]
@@ -224,6 +226,7 @@ async def handle(path, body, user):
         r = g["people"][g["gives"][me]]
         if not text:
             return {"ok": False, "error": "empty"}
+        C.log_msg(uid, "msg", text, code, r["name"])
         if not g["people"][me].get("drawn") or not r.get("uid"):
             return {"ok": False, "error": "wait"}
         ok = await C.send(_ctx(), r["uid"], C.tr(r["uid"], "msg_in", m=C.e(text)),
@@ -234,6 +237,7 @@ async def handle(path, body, user):
         sp = g["people"][C.santa_of(g, me)]
         if not text:
             return {"ok": False, "error": "empty"}
+        C.log_msg(uid, "reply", text, code, sp["name"])
         if not sp.get("uid") or not sp.get("drawn"):
             return {"ok": False, "error": "wait"}
         ok = await C.send(_ctx(), sp["uid"], C.tr(sp["uid"], "reply_in", n=C.e(g["people"][me]["name"]), m=C.e(text)),
